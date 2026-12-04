@@ -3,6 +3,8 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{microtype}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{multirow}
@@ -10,6 +12,7 @@
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\emergencystretch=1.5em
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}
@@ -44,11 +47,11 @@
 \begin{abstract}
 A fixed-plaintext key collision on a block cipher $E$ asks for two distinct keys $K_1 \neq K_2$ such that $E_{K_1}(P) = E_{K_2}(P)$ for a fixed plaintext block $P$. This problem models key-committing security of AES-based authenticated encryption and single-block collisions for AES in Davies--Meyer hash mode with $\text{IV} = P$. Recently, K\"olbl (IACR ePrint 2026/3009) presented a practical 7-round fixed-plaintext attack on AES-256 for $P = 0^{128}$ at $2^{38.3}$ equivalent AES evaluations, running in 22 minutes on 64 CPU cores ($\approx 68{,}700$ core-seconds per collision), and left 8 rounds as an open problem.
 
-In this paper, we improve the 7-round AES-256 attack and map the exact boundary around it. First, we present a $(k_{2,03}, z_{1,30})$-fixed direct 24-bit meet-in-the-middle join over $\InvMC$ Superbox tables. Fixing two bytes globally turns the coupling byte $q_3$ into a 256-byte local lookup on one side while keeping 40 bits of freedom on the other side. Together with DDT-4 linear subspace quotienting, this removes all 256 inner $q_3$ checks, produces zero false positives ($100.00\%$ of matches satisfy $\Delta Y_5 = 0$), and works for any fixed plaintext $P \in \{0,1\}^{128}$ with no extra cost. Under the standard 136-S-box metric, the complexity drops to $2^{26.48}$ equivalent 7-round AES-256 evaluations with early-abort tail checking, or $2^{27.38}$ counting all AES-NI S-boxes executed. This is $1{,}935\times$ to $3{,}618\times$ lower than $2^{38.3}$ and stays within $1.2\times$ of the Round-7 truncated DDT floor of $2^{27.70}$ inbound solutions. On 4 x86-64 cores with AES-NI, our C implementation finds one collision in $5.68$ seconds on average ($22.73$ empirical / $29.93$ expected core-seconds per hit, roughly $2{,}300\times$ faster in core-seconds than prior work). We report 18 FIPS-197-verified colliding key pairs, including 2 pairs for the ASCII plaintext $P = \text{``\texttt{AES256-7R-NOVEL!}''}$.
+In this paper, we improve the 7-round AES-256 attack and map the exact boundary around it. First, we present a $(k_{2,03}, z_{1,30})$-fixed direct 24-bit meet-in-the-middle join over $\InvMC$ Superbox tables. Fixing two bytes globally turns the coupling byte $q_3$ into a 256-byte local lookup on one side while keeping 40 bits of freedom on the other side. Together with DDT-4 linear subspace quotienting, this removes all 256 inner $q_3$ checks, produces zero false positives ($100.00\%$ of matches satisfy $\Delta Y_5 = 0$), and works for any fixed plaintext $P \in \{0,1\}^{128}$ with no extra cost. Under the standard 136-S-box metric, the complexity drops to $2^{26.48}$ equivalent 7-round AES-256 evaluations with early-abort tail checking, or $2^{27.38}$ counting all AES-NI S-boxes executed. This is $1{,}935\times$ to $3{,}618\times$ lower than $2^{38.3}$ and stays within $1.2\times$ of the Round-7 truncated DDT floor of $2^{27.70}$ inbound solutions. On 4 x86-64 cores with AES-NI, our C implementation finds one collision in $5.68$ seconds on average ($22.73$ empirical / $29.93$ expected core-seconds per hit, roughly $2{,}300\times$ faster in core-seconds than prior work). We report 18 FIPS-197-verified colliding key pairs, including 2 pairs for the ASCII plaintext $P = {}$``\texttt{AES256-\allowbreak 7R-\allowbreak NOVEL!}''.
 
 Second, we test the same $\InvMC$ Superbox join on 4-round AES-128 and 6-round AES-192. On 4-round AES-128, a verified 24-bit join reaches $2^{49.19}$--$2^{51.68}$, which beats $2^{64}$ but does not beat K\"olbl's $2^{43.7}$. On 6-round AES-192, we find a 29-S-box trail with $\Delta Y_4 = 0$ based on the unique DDT-4 fixed point $\texttt{0xc5} \to \texttt{0xc5}$ (outbound probability $2^{-6}$), but 4-word $\InvS$ coupling limits the join to $\ge 2^{51.2}$ against K\"olbl's $2^{48.4}$. Both results come from the number of free words $N_k - 4$ in $K_1$.
 
-Third, we study 8-round 1-block fixed-plaintext AES-256 across more than $53{,}000$ realizable key schedules in Classes~A, B, and C. Exact Gaussian elimination over $\F_{2^8}$ shows that $266$ of the $362$ top truncated trails ($73.5\%$)---including all 80 top Class~A trails with $\text{KS} \le 4$---are unrealizable over $\F_{2^8}$. Among realizable trails, we find a Class~C1 $\RotWord$-avoiding 1-byte tail ($Y_6=4 \to Y_7=0 \to Y_8=1 \to \Delta C=0$) verified on FIPS-197. Even with this tail, every realizable fixed-plaintext trail needs at least $2^{94}$--$2^{102}$ work for accessible 3-round inbounds, and at least $2^{66}$--$2^{70}$ even with an oracle inbound at Rounds 3--5. Therefore, differential rebound and Superbox attacks on 8-round fixed-plaintext AES-256 stay above the $2^{64}$ birthday bound.
+Third, we study 8-round 1-block fixed-plaintext AES-256 across more than $53{,}000$ realizable key schedules in Classes~A, B, and C. Exact Gaussian elimination over $\F_{2^8}$ shows that $266$ of the $362$ top truncated trails ($73.5\%$), including all 80 top Class~A trails with $\text{KS} \le 4$, are unrealizable over $\F_{2^8}$. Among realizable trails, we find a Class~C1 $\RotWord$-avoiding 1-byte tail ($Y_6=4 \to Y_7=0 \to Y_8=1 \to \Delta C=0$) verified on FIPS-197. Even with this tail, every realizable fixed-plaintext trail needs at least $2^{94}$--$2^{102}$ work for accessible 3-round inbounds, and at least $2^{66}$--$2^{70}$ even with an oracle inbound at Rounds 3--5. So differential rebound and Superbox attacks on 8-round fixed-plaintext AES-256 stay above the $2^{64}$ birthday bound.
 \end{abstract}
 
 %======================================================================
@@ -61,19 +64,19 @@ E_{K_1}(P) = E_{K_2}(P).
 \end{equation}
 Without using the internal structure of $E$, finding such a pair by the birthday paradox takes about $2^{n/2}$ evaluations ($2^{64}$ for AES). This problem matters in two standard settings. First, in authenticated encryption (AEAD), a scheme fails key commitment when one ciphertext decrypts cleanly under two different keys~\cite{AlbertiniDGKLS2022,BellareH2022}. Common fixes compute a key commitment block $E_K(0^{128})$ or $E_K(\text{const})$ directly from the key. Second, when $E$ is plugged into the Davies--Meyer compression function $H(h, M) = E_M(h) \oplus h$, fixing the chaining value $h = \text{IV} = P$ turns~\eqref{eq:fpkc} into a single-block hash collision $H(P, K_1) = H(P, K_2)$.
 
-Related-key cryptanalysis of full AES-256 has been known since Biryukov and Khovratovich~\cite{BiryukovK2009}, and rebound and Super-Sbox techniques~\cite{MendelRST2009,GilbertP2010} are standard tools for AES-based hashing. However, fixing the plaintext $P$ is much harder than free-start or semi-free-start hashing because $P$ locks the Round-1 input difference to $\Delta Y_1 = \Delta RK_0$ and removes 128 bits of state freedom. Taiyama et al.~\cite{TaiyamaSITI2024} introduced target-plaintext key collisions on reduced-round AES and obtained single-block collisions up to 2, 5, and 6 rounds for AES-128, AES-192, and AES-256, respectively (later generalized with DAG-based SAT tools in~\cite{TaiyamaSITI2026}). Qin, Bi, and Dong~\cite{QinBD2025} introduced the guess-and-determine (GD) rebound attack for key collisions on AES, and subsequent works studied quantum collisions~\cite{TangQHD2026} and classical full-round free-start collisions on AES-256-DM~\cite{TangSD2026}.
+Related-key cryptanalysis of full AES-256 has been known since Biryukov and Khovratovich~\cite{BiryukovK2009}, and rebound and Super-Sbox techniques~\cite{MendelRST2009,GilbertP2010} are standard tools for AES-based hashing. However, fixing the plaintext $P$ is much harder than free-start or semi-free-start hashing because $P$ locks the Round-1 input difference to $\Delta Y_1 = \Delta RK_0$ and removes 128 bits of state freedom. Taiyama et al.~\cite{TaiyamaSITI2024} introduced target-plaintext key collisions on reduced-round AES and reached single-block collisions up to 2 rounds on AES-128, 5 rounds on AES-192, and 6 rounds on AES-256 (later extended with DAG-based SAT tools in~\cite{TaiyamaSITI2026}). Qin, Bi, and Dong~\cite{QinBD2025} introduced the guess-and-determine (GD) rebound attack for key collisions on AES, and later papers studied quantum collisions~\cite{TangQHD2026} and classical full-round free-start collisions on AES-256-DM~\cite{TangSD2026}.
 
 In November 2026, K\"olbl~\cite{Kolbl2026} reached 7-round fixed-plaintext AES-256 ($P = 0^{128}$) with a practical complexity of about $2^{38.3}$ equivalent AES evaluations, running in 22 minutes on 64 AMD EPYC 7B13 cores for an expected $1.23$ collisions ($\approx 68{,}700$ core-seconds per collision). The same paper also showed practical fixed-plaintext collisions on 4-round AES-128 ($2^{43.7}$) and 6-round AES-192 ($2^{48.4}$), and left 8-round single-block fixed-plaintext AES-256 as the main open problem.
 
 \paragraph{Our contributions.}
-We improve the 7-round AES-256 attack by three orders of magnitude, explain why the same method does not beat prior work on AES-128 and AES-192, and establish exact $\F_{2^8}$ lower bounds for 8-round fixed-plaintext AES-256.
+We improve the 7-round AES-256 attack by three orders of magnitude, explain why the same method does not beat prior work on AES-128 and AES-192, and show exact $\F_{2^8}$ lower bounds for 8-round fixed-plaintext AES-256.
 
 \begin{enumerate}
   \item \emph{Direct 24-bit $\InvMC$ Superbox join for 7-round arbitrary fixed-$P$ AES-256 (Section~\ref{sec:7r}).}
   Starting from the 35-active-S-box 7-round trail of~\cite{QinBD2025,Kolbl2026}, we first built an 18-bit L3-resident hash join (denoted \textbf{v1}) that removes the nonlinear conflict on $K_0[0,1]$ and eliminates the coupling byte $q_3$ linearly. That already reduced the complexity from $2^{38.3}$ to $2^{29.84}$--$2^{30.16}$ (empirical $2^{30.53}$, $\approx 948$ core-seconds per collision). We then remove all 256 inner $q_3$ checks completely in \textbf{v2}: fixing two bytes $(k_{2,03}, z_{1,30})$ globally makes $q_3$ a 256-byte lookup table local to Side~B while keeping 40 bits of Side-A freedom against a single Side-B table. Combining this with DDT-4 linear subspace quotienting gives a direct 24-bit join with zero false positives and zero-cost support for any fixed 128-bit plaintext $P$. Under K\"olbl's 136-S-box metric, v2 costs $2^{26.48}$ equivalent 7-round AES-256 evaluations (minimal early-abort tail) or $2^{27.38}$ (counting all executed AES-NI S-boxes). On 4 x86-64 cores, v2 finds one collision every $5.68$ seconds ($22.73$ empirical / $29.93$ expected core-seconds). Table~\ref{tab:summary} compares v1, v2, and~\cite{Kolbl2026}.
 
-  \item \emph{Experimental verification on $P = 0^{128}$ and $P = \text{``\texttt{AES256-7R-NOVEL!}''}$ (Section~\ref{sec:exp}).}
-  We verify 18 distinct 7-round colliding key pairs directly against pure-Python FIPS-197 encryption: 4 from v1 ($P=0^{128}$), 12 from v2 ($P=0^{128}$), and 2 from v2 on the ASCII plaintext $P = \text{``\texttt{AES256-7R-NOVEL!}''}$. Across all 14 instrumented hits ($2.94 \times 10^9$ inbound solutions), $100.0000\%$ satisfy $\Delta Y_5 = 0$, the observed Round-7 column-0 match rate matches theory to four digits ($0.79354\%$ vs.\ $0.79346\%$), and the pooled inbound cost per hit is $2^{27.64}$ against the exact theoretical value $2^{27.70}$.
+  \item \emph{Experimental verification on $P = 0^{128}$ and $P = {}$``\texttt{AES256-\allowbreak 7R-\allowbreak NOVEL!}'' (Section~\ref{sec:exp}).}
+  We verify 18 distinct 7-round colliding key pairs directly against pure-Python FIPS-197 encryption: 4 from v1 ($P=0^{128}$), 12 from v2 ($P=0^{128}$), and 2 from v2 on the ASCII plaintext $P = {}$``\texttt{AES256-\allowbreak 7R-\allowbreak NOVEL!}''. Across all 14 instrumented hits ($2.94 \times 10^9$ inbound solutions), $100.0000\%$ satisfy $\Delta Y_5 = 0$, the observed Round-7 column-0 match rate matches theory to four digits ($0.79354\%$ vs.\ $0.79346\%$), and the pooled inbound cost per hit is $2^{27.64}$ against the exact theoretical value $2^{27.70}$.
 
   \item \emph{Structural comparison with 4-round AES-128 and 6-round AES-192 (Section~\ref{sec:aes128_192}).}
   To test whether our join also improves shorter key sizes, we apply it to 4-round AES-128 ($N_k = 4$) and 6-round AES-192 ($N_k = 6$). For 4-round AES-128, we verify a 24-bit join in C+AES-NI ($2{,}764{,}590 / 2{,}764{,}590$ exact matches, 6~MB/thread) that reaches $2^{49.19}$--$2^{51.68}$ (below $2^{64}$, above K\"olbl's $2^{43.7}$). For 6-round AES-192, we find a distinct 29-S-box trail with $\Delta Y_4 = 0$ using the unique AES S-box DDT-4 fixed point $\texttt{0xc5} \to \texttt{0xc5}$ (outbound $2^{-6}$) and verify an 11-byte closed-form elimination, but 4-word $\InvS$ coupling bounds the join at $\ge 2^{51.2}$ (above K\"olbl's $2^{48.4}$). Both gaps trace directly to having only $N_k - 4$ free words in $K_1$.
@@ -87,15 +90,17 @@ We improve the 7-round AES-256 attack by three orders of magnitude, explain why 
 \caption{Comparison of 7-round fixed-plaintext key-collision attacks on FIPS-197 AES-256. Complexity is reported in equivalent 7-round AES-256 evaluations (136 S-boxes per evaluation, matching~\cite{Kolbl2026}).}
 \label{tab:summary}
 \small
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
 Method & Plaintext $P$ & Inner $q_3$ checks & S-box-equiv (theory) & Core-s / hit & Memory & Hits \\
 \midrule
-K\"olbl~\cite{Kolbl2026} & $0^{128}$ & --- & $2^{38.3}$ & $\approx 68{,}700$ & 128 KB/th & 1 \\
+K\"olbl~\cite{Kolbl2026} & $0^{128}$ & - & $2^{38.3}$ & $\approx 68{,}700$ & 128 KB/th & 1 \\
 Ours (\textbf{v1}, 18-bit join) & Arbitrary & 256 / sol & $2^{29.84}$--$2^{30.16}$ & $\approx 948$ & 24 MB & 4 \\
 Ours (\textbf{v2}, 24-bit join) & Arbitrary & \textbf{0} & $\mathbf{2^{26.48}}$ / $\mathbf{2^{27.38}}$ & \textbf{22.7--29.9} & 204 MB & \textbf{14} \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 %======================================================================
@@ -104,9 +109,9 @@ Ours (\textbf{v2}, 24-bit join) & Arbitrary & \textbf{0} & $\mathbf{2^{26.48}}$ 
 
 \subsection{FIPS-197 Byte Layout and Round Function}
 
-We follow FIPS-197~\cite{FIPS197} with column-major byte indexing. A 128-bit state or round key $X$ is a $4 \times 4$ matrix over $\F_{2^8} = \F_2[x]/(x^8 + x^4 + x^3 + x + 1)$ (polynomial \texttt{0x11b}), where byte index $4c + r$ sits in column $c \in \{0,1,2,3\}$ and row $r \in \{0,1,2,3\}$. We write $X[c, r]$ for this byte, $X[\text{col } c] = (X[c,0], X[c,1], X[c,2], X[c,3])^T$ for column $c$, and $X[\text{diag } d] = (X[d,0], X[(d+1)\bmod 4, 1], X[(d+2)\bmod 4, 2], X[(d+3)\bmod 4, 3])$ for diagonal $d$.
+We follow FIPS-197~\cite{FIPS197} with column-major byte indexing. A 128-bit state or round key $X$ is a $4 \times 4$ matrix over $\F_{2^8} = \F_2[x]/(x^8 + x^4 + x^3 + x + 1)$ (polynomial \texttt{0x11b}), where byte index $4c + r$ sits in column $c \in \{0,1,2,3\}$ and row $r \in \{0,1,2,3\}$. We write $X[c, r]$ for this byte, $X[\text{col } c] = (X[c,0], X[c,1], X[c,2], X[c,3])^T$ for column $c$, and $X[\text{diag } d] = (X[d,0],\allowbreak X[(d+1)\bmod 4, 1],\allowbreak X[(d+2)\bmod 4, 2],\allowbreak X[(d+3)\bmod 4, 3])$ for diagonal $d$.
 
-One full round $r \in \{1,\dots,R-1\}$ applies $\SubBytes$ ($\SB$, applying the AES S-box $S$ bytewise), $\ShiftRows$ ($\SR$, shifting row $r$ left by $r$ positions so $\SR(X)[c,r] = X[(c+r)\bmod 4, r]$), $\MixColumns$ ($\MC$, multiplying each column by the circulant MDS matrix with branch number~5 and first row $(2,3,1,1)$; $\InvMC$ has first row $(\texttt{0x0e}, \texttt{0x0b}, \texttt{0x0d}, \texttt{0x09})$), and $\AddRoundKey$ ($\ARK$, XOR with $RK_r$). The final round $R$ omits $\MC$. We denote the internal states by
+One full round $r \in \{1,\dots,R-1\}$ applies $\SubBytes$ ($\SB$, applying the AES S-box $S$ bytewise), $\ShiftRows$ ($\SR$, shifting row $r$ left by $r$ positions so $\SR(X)[c,r] = X[(c+r)\bmod 4, r]$), $\MixColumns$ ($\MC$, multiplying each column by the circulant MDS matrix with branch number~5 and first row $(2,3,1,1)$, where $\InvMC$ has first row $(\texttt{0x0e}, \texttt{0x0b}, \texttt{0x0d}, \texttt{0x09})$), and $\AddRoundKey$ ($\ARK$, XOR with $RK_r$). The final round $R$ omits $\MC$. We denote the internal states by
 \begin{align*}
 Y_1 &= P \oplus RK_0, & Z_r &= \MC(\SR(\SB(Y_r))) \quad (1 \le r \le R-1), \\
 Y_{r+1} &= Z_r \oplus RK_r, & C &= \SR(\SB(Y_R)) \oplus RK_R.
@@ -135,8 +140,10 @@ To compare directly with~\cite{Kolbl2026}, we count 136 S-box evaluations as one
 
 We use the 35-active-S-box 7-round trail of~\cite{QinBD2025,Kolbl2026} (row-shifted to row~0, with 34 active state S-boxes and 1 active key-schedule S-box). Let $a \in \F_{2^8} \setminus \{0\}$ be a nonzero byte difference (we pick $a = \texttt{0x01}$ in our code). Every nonzero byte of $\Delta RK_0, \dots, \Delta RK_7$ sits in row~0:
 \begin{align*}
-\Delta RK_0 &= (a, 0, a, 0), & \Delta RK_1 &= (0, 0, 0, 0), & \Delta RK_2 &= (a, a, 0, 0), & \Delta RK_3 &= (0, 0, 0, 0), \\
-\Delta RK_4 &= (a, 0, 0, 0), & \Delta RK_5 &= (0, 0, 0, 0), & \Delta RK_6 &= (a, a, a, a), & \Delta RK_7 &= (b, b, b, b),
+\Delta RK_0 &= (a, 0, a, 0), & \Delta RK_1 &= (0, 0, 0, 0), \\
+\Delta RK_2 &= (a, a, 0, 0), & \Delta RK_3 &= (0, 0, 0, 0), \\
+\Delta RK_4 &= (a, 0, 0, 0), & \Delta RK_5 &= (0, 0, 0, 0), \\
+\Delta RK_6 &= (a, a, a, a), & \Delta RK_7 &= (b, b, b, b),
 \end{align*}
 where only row~0 is listed (rows 1--3 are zero) and $b = S(RK_6[3,0]) \oplus S(RK_6[3,0] \oplus a)$ comes from the single active key-schedule S-box in $W_{28} = W_{20} \oplus \SubWord(W_{27})$ (no $\RotWord$).
 
@@ -145,11 +152,14 @@ The state differences have byte weights $2 \to 8 \to 16 \to 4 \to 0 \to 0 \to 4 
   \item $\Delta Y_1 = \Delta RK_0$ has 2 active bytes at $(0,0)$ and $(2,0)$ with value $a$.
   \item $\Delta Y_2$ has 8 active bytes in columns 0 and 2: $\Delta Y_2[\text{col } 0] = \MC(d_0, 0, 0, 0)^T$ and $\Delta Y_2[\text{col } 2] = \MC(d_2, 0, 0, 0)^T$, where $d_0, d_2 \in \F_{2^8}$ satisfy $\DDT[a][d_0] > 0$ and $\DDT[a][d_2] > 0$.
   \item $\Delta Y_3$ has all 16 bytes active.
-  \item $\Delta Y_4$ has 4 active bytes on diagonal~0: $\Delta Y_4[c, c] = u_c$ for $c \in \{0,1,2,3\}$. After $\SB$ and $\SR$, these four bytes move into column~0 and cancel $\Delta RK_4 = (a,0,0,0)$ through $\MC$. Thus, each $u_c$ must map to $\InvMC(a,0,0,0)^T_c$ through $S$.
+  \item $\Delta Y_4$ has 4 active bytes on diagonal~0: $\Delta Y_4[c, c] = u_c$ for $c \in \{0,1,2,3\}$. After $\SB$ and $\SR$, these four bytes move into column~0 and cancel $\Delta RK_4 = (a,0,0,0)$ through $\MC$. So each $u_c$ must map to $\InvMC(a,0,0,0)^T_c$ through $S$.
   \item $\Delta Y_5 = 0^{128}$ and $\Delta Y_6 = 0^{128}$ (zero difference across two full rounds).
   \item $\Delta Y_7 = \Delta RK_6$ has 4 active bytes in row~0, all equal to $a$. Because $\SR$ leaves row~0 fixed and Round~7 has no $\MC$, a ciphertext collision $\Delta C = 0^{128}$ holds if and only if
   \begin{equation}\label{eq:r7cond}
-  S(Y_7[c,0]) \oplus S(Y_7[c,0] \oplus a) = S(RK_6[3,0]) \oplus S(RK_6[3,0] \oplus a) \quad \text{for all } c \in \{0,1,2,3\}.
+  \begin{aligned}
+  S(Y_7[c,0]) \oplus S(Y_7[c,0] \oplus a) &= S(RK_6[3,0]) \oplus S(RK_6[3,0] \oplus a) \\
+  &\quad \text{for all } c \in \{0,1,2,3\}.
+  \end{aligned}
   \end{equation}
 \end{itemize}
 
@@ -171,12 +181,12 @@ For every $a \neq 0$, row $\DDT[a, \cdot]$ of the AES S-box DDT has exactly 126 
 Without controlling Rounds 5--7, any solver on this trail must generate at least $1/p_{R7} \approx 217.47 \times 10^6 \approx 2^{27.70}$ valid Rounds 1--4 solutions (pairs with $\Delta Y_5 = 0$) per collision. This is the exact information-theoretic floor of the trail.
 
 %======================================================================
-\section{Direct 24-Bit $\InvMC$ Superbox Join for 7-Round AES-256}\label{sec:7r}
+\section{Direct 24-Bit \texorpdfstring{$\InvMC$}{InvMC} Superbox Join for 7-Round AES-256}\label{sec:7r}
 %======================================================================
 
 The main cost in fixed-plaintext 7-round AES-256 is solving Rounds 1--4. Because~\eqref{eq:k1_lock} ties $K_1$ to $K_0$ and $Y_2$, the state and key variables across Rounds 1--4 form a coupled nonlinear cycle of 5 byte conflicts ($K_0[0,1]$ self-consistency plus the 4 active Round-4 diagonal bytes $Y_4[c,c]$). In~\cite{Kolbl2026}, the Rounds 1--4 solver needed about $2^{17.64}$ table lookups per valid solution, giving a total complexity of $2^{38.3}$. We show step by step how to drop the Rounds 1--4 cost to less than 10 S-boxes per valid solution.
 
-\subsection{Step 1: Dual-Subspace $\InvMC$ Superbox Tables $H[0..3]$}
+\subsection{Step 1: Dual-Subspace \texorpdfstring{$\InvMC$}{InvMC} Superbox Tables \texorpdfstring{$H[0..3]$}{H[0..3]}}
 
 Consider the transition from $Y_2$ to $Y_3$ in Round~2:
 \[
@@ -188,21 +198,22 @@ Applying $\InvMC$ to both sides removes the column mixing and turns Round~2 into
 \end{equation}
 Because $\Delta Y_2$ is active only in columns~0 and~2, $\SR(\Delta Y_2)[\text{col } c]$ has exactly \emph{two} active rows $(r_0, r_1) = (0, 2)$ for even $c \in \{0, 2\}$ and $(r_0, r_1) = (1, 3)$ for odd $c \in \{1, 3\}$, while the other two rows are inactive.
 
-Before the search starts, we build four 16-bit indexed Superbox tables $H[0], H[1], H[2], H[3]$. For each column $c \in \{0,1,2,3\}$, we loop over all $2^{16}$ pairs $(x_0, x_1)$ for the two active bytes of $\SR(Y_2)[\text{col } c]$. Each pair fixes $\Delta Z_2[\text{col } c]$, hence $\Delta Y_3[\text{col } c] = \Delta Z_2[\text{col } c] \oplus \Delta RK_2[\text{col } c]$. Since the target Round-3 S-box output difference $\Delta \SB(Y_3)[\text{col } c]$ is fixed by $\InvSR(\InvMC(\Delta Y_4))$, we look up all DDT-valid tuples $Y_3[\text{col } c]$ (on average $1$ tuple per $(x_0, x_1)$). For each valid tuple, we compute $\InvMC(Y_3[\text{col } c])$ and store the entry in bucket
-\[
-\mathsf{idx}_c = \big(\InvMC(Y_3[\text{col } c])[r_0] \oplus S(x_0)\big) \,\|\, \big(\InvMC(Y_3[\text{col } c])[r_1] \oplus S(x_1)\big) \in \{0,\dots,2^{16}-1\}.
-\]
+Before the search starts, we build four 16-bit indexed Superbox tables $H[0], H[1], H[2], H[3]$. For each column $c \in \{0,1,2,3\}$, we loop over all $2^{16}$ pairs $(x_0, x_1)$ for the two active bytes of $\SR(Y_2)[\text{col } c]$. Each pair fixes $\Delta Z_2[\text{col } c]$, which fixes $\Delta Y_3[\text{col } c] = \Delta Z_2[\text{col } c] \oplus \Delta RK_2[\text{col } c]$. Since the target Round-3 S-box output difference $\Delta \SB(Y_3)[\text{col } c]$ is fixed by $\InvSR(\InvMC(\Delta Y_4))$, we look up all DDT-valid tuples $Y_3[\text{col } c]$ (on average $1$ tuple per $(x_0, x_1)$). For each valid tuple, we compute $\InvMC(Y_3[\text{col } c])$ and store the entry in bucket
+\begin{align*}
+\mathsf{idx}_c &= \big(\InvMC(Y_3[\text{col } c])[r_0] \oplus S(x_0)\big) \\
+               &\quad \,\|\, \big(\InvMC(Y_3[\text{col } c])[r_1] \oplus S(x_1)\big) \in \{0,\dots,2^{16}-1\}.
+\end{align*}
 During the search, given any candidate column $K_2[\text{col } c]$, we compute $m_c = \InvMC(K_2[\text{col } c])$ and query $H[c]$ at $(m_c[r_0] \,\|\, m_c[r_1])$ in $O(1)$ time. Every returned entry $e_c \in H[c]$ immediately gives:
 \begin{itemize}
-  \item the two active $Y_2$ bytes $(x_0, x_1)$ and the entire column $Y_3[\text{col } c]$ (plus precomputed $\SB(Y_3[\text{col } c])$);
-  \item the two \emph{inactive} $Y_2$ bytes directly from the two inactive rows $r \notin \{r_0, r_1\}$ of~\eqref{eq:invmc_sb}:
+  \item the two active $Y_2$ bytes $(x_0, x_1)$ and the entire column $Y_3[\text{col } c]$, along with precomputed $\SB(Y_3[\text{col } c])$, and
+  \item the two \emph{inactive} $Y_2$ bytes directly from the inactive rows $r \notin \{r_0, r_1\}$ of~\eqref{eq:invmc_sb}:
   \begin{equation}\label{eq:y2_inact}
   \SR(Y_2)[c, r] = S^{-1}\!\big(m_c[r] \oplus \InvMC(Y_3[\text{col } c])[r]\big).
   \end{equation}
 \end{itemize}
 For $a = \texttt{0x01}$, $d_0 = d_2 = \texttt{0x1f}$, and $u = (\texttt{0xb3}, \texttt{0x58}, \texttt{0x45}, \texttt{0xf7})$, building all four tables takes less than $0.05$~s and produces $|H[0]| = 67{,}968$, $|H[1]| = 63{,}360$, $|H[2]| = 66{,}688$, and $|H[3]| = 65{,}280$ entries (average $0.97$--$1.04$ entries per bucket, total size $\approx 5.2$~MB).
 
-\subsection{Step 2: Decoupling Side~A and Side~B, 0-Search $K_0[0,1]$, and Exact Round-4 Split}
+\subsection{Step 2: Decoupling Side~A and Side~B, 0-Search \texorpdfstring{$K_0[0,1]$}{K0[0,1]}, and Exact Round-4 Split}
 
 Once $K_2[\text{col } 0..3]$ and entries $e_0,\dots,e_3$ are chosen, both $Y_2$ and $Y_3$ are completely known. Two sets of constraints remain for Rounds 1--4.
 
@@ -213,9 +224,11 @@ K_0[0,0] = P[0,0] \oplus y_{0,00}, \qquad K_0[2,0] = P[2,0] \oplus y_{0,20},
 \]
 and fixes $q_0 = S(y_{0,00})$. From the AES-256 key schedule~\eqref{eq:ks256}, columns 1, 2, and 3 of $K_0$ are simple XORs of adjacent $K_2$ columns:
 \begin{equation}\label{eq:k0_lin}
-K_0[\text{col } 1] = K_2[\text{col } 0] \oplus K_2[\text{col } 1], \quad
-K_0[\text{col } 2] = K_2[\text{col } 1] \oplus K_2[\text{col } 2], \quad
-K_0[\text{col } 3] = K_2[\text{col } 2] \oplus K_2[\text{col } 3],
+\begin{aligned}
+K_0[\text{col } 1] &= K_2[\text{col } 0] \oplus K_2[\text{col } 1], \\
+K_0[\text{col } 2] &= K_2[\text{col } 1] \oplus K_2[\text{col } 2], \\
+K_0[\text{col } 3] &= K_2[\text{col } 2] \oplus K_2[\text{col } 3],
+\end{aligned}
 \end{equation}
 while column~0 of $K_0$ couples to $K_1[\text{col } 3] = Y_2[\text{col } 3] \oplus Z_1[\text{col } 3]$ through $\RotWord$ and $\SubWord$:
 \begin{equation}\label{eq:k0_col0}
@@ -230,10 +243,12 @@ Write $q_r = S(P[0,r] \oplus K_0[0,r])$ for $r \in \{0,1,2,3\}$ and $s_{c,r} = S
 \begin{equation}\label{eq:z1_col3}
 Z_1[\text{col } 3] = \MC(s_{3,0},\; q_1,\; s_{1,2},\; s_{2,3})^T.
 \end{equation}
-Notice what happens if we fix $K_2[\text{col } 1]$, $K_2[\text{col } 2]$ (choosing $K_2[1,0] = K_2[2,0] \oplus K_0[2,0]$ so $K_0[2,0]$ holds automatically), and just one byte $K_2[3,0]$ (which fixes $K_0[3,0] = K_2[2,0] \oplus K_2[3,0]$ and $s_{3,0}$). In~\eqref{eq:z1_col3}, $s_{2,3}$ is fixed by $K_2[1,3] \oplus K_2[2,3]$, and $s_{1,2} = S(P[1,2] \oplus K_2[0,2] \oplus K_2[1,2])$ depends only on $K_2[0,2]$---neither depends on $K_2[0,0]$ or $K_2[0,1]$. Also, $Y_2[3,1]$ comes from $e_2 \in H[2]$ and $Y_2[3,2]$ comes from $e_1 \in H[1]$ (both already fixed). Therefore, once $K_2[0,2]$ and $q_1$ are known, $Z_1[\text{col } 3]$ is completely determined, and we solve the first two equations of~\eqref{eq:k0_col0} directly with zero search:
+Notice what happens if we fix $K_2[\text{col } 1]$, $K_2[\text{col } 2]$ (choosing $K_2[1,0] = K_2[2,0] \oplus K_0[2,0]$ so $K_0[2,0]$ holds automatically), and just one byte $K_2[3,0]$ (which fixes $K_0[3,0] = K_2[2,0] \oplus K_2[3,0]$ and $s_{3,0}$). In~\eqref{eq:z1_col3}, $s_{2,3}$ is fixed by $K_2[1,3] \oplus K_2[2,3]$, and $s_{1,2} = S(P[1,2] \oplus K_2[0,2] \oplus K_2[1,2])$ depends only on $K_2[0,2]$, so neither depends on $K_2[0,0]$ or $K_2[0,1]$. Also, $Y_2[3,1]$ comes from $e_2 \in H[2]$ and $Y_2[3,2]$ comes from $e_1 \in H[1]$ (both already fixed). So once $K_2[0,2]$ and $q_1$ are known, $Z_1[\text{col } 3]$ is completely determined, and we solve the first two equations of~\eqref{eq:k0_col0} directly with zero search:
 \begin{equation}\label{eq:0search}
-K_2[0,0] = K_0[0,0] \oplus \texttt{0x01} \oplus S(Y_2[3,1] \oplus Z_1[3,1]), \qquad
-K_2[0,1] = P[0,1] \oplus S^{-1}(q_1) \oplus S(Y_2[3,2] \oplus Z_1[3,2]).
+\begin{aligned}
+K_2[0,0] &= K_0[0,0] \oplus \texttt{0x01} \oplus S(Y_2[3,1] \oplus Z_1[3,1]), \\
+K_2[0,1] &= P[0,1] \oplus S^{-1}(q_1) \oplus S(Y_2[3,2] \oplus Z_1[3,2]).
+\end{aligned}
 \end{equation}
 
 \paragraph{Exact byte-level Round-4 equations.}
@@ -242,10 +257,10 @@ Now consider the four active diagonal bytes of $Y_4$:
 Y_4[c,c] = Z_3[c,c] \oplus K_3[c,c] \in W_c, \qquad c \in \{0,1,2,3\},
 \]
 where $W_c = \DDT_{\mathrm{sol}}(u_c, \InvMC(a,0,0,0)^T_c)$. From~\eqref{eq:ks256} (with $i \equiv 4 \pmod 8$, no $\RotWord$), column $c$ of $K_3$ is
-\[
-K_3[\text{col } c] = \SubWord(K_2[\text{col } 3]) \oplus \bigoplus_{j=0}^{c} K_1[\text{col } j]
-= \SubWord(K_2[\text{col } 3]) \oplus \bigoplus_{j=0}^{c} \big(Y_2[\text{col } j] \oplus Z_1[\text{col } j]\big).
-\]
+\begin{align*}
+K_3[\text{col } c] &= \SubWord(K_2[\text{col } 3]) \oplus \bigoplus_{j=0}^{c} K_1[\text{col } j] \\
+                   &= \SubWord(K_2[\text{col } 3]) \oplus \bigoplus_{j=0}^{c} \big(Y_2[\text{col } j] \oplus Z_1[\text{col } j]\big).
+\end{align*}
 Expanding $Z_1[\text{col } j]$ for $j = 0,1,2,3$ and $Z_3[c,c] = \MC(\SR(\SB(Y_3)))[c,c]$, every single term separates cleanly into a Side-A part $f_c(A)$ (depending only on $K_2[\text{col } 0]$ and $e_0 \in H[0]$, plus the fixed columns $K_2[\text{col } 1,2]$), a Side-B part $g_c(B)$ (depending only on $K_2[\text{col } 3]$ and $e_3 \in H[3]$), and the single coupling byte $q_3 = S(P[0,3] \oplus K_0[0,3])$ coming from $Z_1[\text{col } 1] = \MC(s_{1,0}, s_{2,1}, s_{3,2}, q_3)^T$:
 \begin{equation}\label{eq:y4_split}
 \begin{aligned}
@@ -255,7 +270,7 @@ Y_4[2,2] &= f_2(A) \oplus g_2(B) \oplus 3 \cdot q_3, \\
 Y_4[3,3] &= f_3(A) \oplus g_3(B) \oplus 2 \cdot q_3.
 \end{aligned}
 \end{equation}
-Explicitly, grouping the fixed $(K_2[\text{col } 1,2], e_1, e_2)$ terms into base constants $c_{f0}, \dots, c_{f3}$, the Side-A terms are
+In detail, if we group the fixed $(K_2[\text{col } 1,2], e_1, e_2)$ terms into base constants $c_{f0}, \dots, c_{f3}$, the Side-A terms are
 \begin{align*}
 f_0(A) &= c_{f0} \oplus 3 s_{1,1} \oplus Y_2[0,0] \oplus 2 S(Y_3[0,0]), \\
 f_1(A) &= c_{f1} \oplus 2 s_{1,1} \oplus s_{1,0} \oplus Y_2[1,1] \oplus S(Y_3[0,3]), \\
@@ -274,7 +289,7 @@ where $Y_2[0,1], Y_2[2,3]$ come directly from $e_3$ and $Y_2[3,0], Y_2[1,2]$ com
 \paragraph{Brief recap of v1 (18-bit L3-resident hash join).}
 In our first solver (\textbf{v1}), we eliminated $q_3$ from~\eqref{eq:y4_split} by taking the linear combinations $3 Y_4[1,1] \oplus Y_4[2,2]$ and $2 Y_4[1,1] \oplus Y_4[3,3]$. Together with $Y_4[0,0]$, this gave three $q_3$-free equations, compressed by DDT-4 coset projection into an 18-bit L3-resident hash table ($8.7$~MB hot array, $24$~MB total). Every 18-bit match then checked the remaining 8-bit $q_3$ equation with 2 S-boxes. Because $2^{24}$ Side-B entries and $2^{21}$ Side-A entries produced $2^{29}$ 18-bit matches per instance for $2^{21}$ valid solutions, v1 performed 256 two-S-box $q_3$ checks ($512$ S-boxes) per valid Rounds 1--4 solution. That reduced the complexity from $2^{38.3}$ to $2^{29.84}$--$2^{30.16}$ (empirical $2^{30.53}$, $948$ core-seconds/hit), but $q_3$ checks took more than $80\%$ of total runtime.
 
-\subsection{Step 3: The Key Trick of v2 --- Fixing $(k_{2,03}, z_{1,30})$ Globally}
+\subsection{Step 3: The Key Trick of v2: Fixing \texorpdfstring{$(k_{2,03}, z_{1,30})$}{(k2,03, z1,30)} Globally}
 
 How can we drop all 256 inner $q_3$ checks to zero? Look closely at the Side-B equations above:
 \begin{itemize}
@@ -284,7 +299,7 @@ How can we drop all 256 inner $q_3$ checks to zero? Look closely at the Side-B e
 \end{itemize}
 In total, Side~A has 56 bits of independent freedom for a \emph{single} fixed Side~B table.
 
-Therefore, we fix \emph{two} bytes globally at startup:
+So we fix \emph{two} bytes globally at startup:
 \[
 k_{2,03} = K_2[0,3], \qquad z_{1,30} = Z_1[3,0].
 \]
@@ -292,8 +307,10 @@ This single change achieves two things at once:
 \begin{enumerate}
   \item \emph{$q_3$ becomes $100\%$ local to Side~B.} Plugging the fixed constants $(k_{2,03}, z_{1,30})$ into~\eqref{eq:k0_col0} gives
   \begin{equation}\label{eq:q3_lut}
-  K_0[0,3](y) = k_{2,03} \oplus S(y \oplus z_{1,30}), \qquad
-  q_3(y) = S\!\big(P[0,3] \oplus K_0[0,3](y)\big),
+  \begin{aligned}
+  K_0[0,3](y) &= k_{2,03} \oplus S(y \oplus z_{1,30}), \\
+  q_3(y) &= S\!\big(P[0,3] \oplus K_0[0,3](y)\big),
+  \end{aligned}
   \end{equation}
   where $y = Y_2[3,0]$ is already known on Side~B from $m_3[0]$ and $e_3 \in H[3]$. We precompute $K_0[0,3](y)$, $q_3(y)$, $2 \cdot q_3(y)$, and $3 \cdot q_3(y)$ in four 256-byte tables once at startup. Now we fold $q_3$, $3 q_3$, and $2 q_3$ directly into Side~B:
   \begin{equation}\label{eq:y4_direct}
@@ -329,11 +346,14 @@ K\"olbl~\cite[Appendix~B]{Kolbl2026} independently used DDT-4 coset projection $
 
 Packing all four 6-bit coset IDs gives one 24-bit join key:
 \begin{equation}\label{eq:key24}
-\mathsf{key}_{24}(A) = \big(P_0(f_0(A)) \ll 18\big) \mid \big(P_1(f_1(A)) \ll 12\big) \mid \big(P_2(f_2(A)) \ll 6\big) \mid P_3(f_3(A)),
+\begin{aligned}
+\mathsf{key}_{24}(A) &= \big(P_0(f_0(A)) \ll 18\big) \mid \big(P_1(f_1(A)) \ll 12\big) \\
+                     &\quad \mid \big(P_2(f_2(A)) \ll 6\big) \mid P_3(f_3(A)),
+\end{aligned}
 \end{equation}
-and $\mathsf{key}_{24}(B)$ in the same way from $\tilde{g}_0(B),\dots,\tilde{g}_3(B)$. Every match $\mathsf{key}_{24}(A) = \mathsf{key}_{24}(B)$ satisfies all four Round-4 DDT-4 conditions and all Round-1--3 key-schedule equations at once. Therefore, \textbf{zero} inner $q_3$ checks remain, and \textbf{100.0000\%} of 24-bit matches satisfy $\Delta Y_5 = \Delta Y_6 = 0^{128}$.
+and $\mathsf{key}_{24}(B)$ in the same way from $\tilde{g}_0(B),\dots,\tilde{g}_3(B)$. Every match $\mathsf{key}_{24}(A) = \mathsf{key}_{24}(B)$ satisfies all four Round-4 DDT-4 conditions and all Round-1--3 key-schedule equations at once. As a result, \textbf{zero} inner $q_3$ checks remain, and \textbf{100.0000\%} of 24-bit matches satisfy $\Delta Y_5 = \Delta Y_6 = 0^{128}$.
 
-\subsection{Step 5: Arbitrary Fixed Plaintext $P$ and 1-Key 3-Round AES-NI Tail}
+\subsection{Step 5: Arbitrary Fixed Plaintext \texorpdfstring{$P$}{P} and 1-Key 3-Round AES-NI Tail}
 
 Handling any fixed plaintext $P \in \{0,1\}^{128}$ adds zero overhead. In Round~1, every lookup $S(K_0[c,r])$ becomes $S(P[c,r] \oplus K_0[c,r])$, and every XOR with a fixed $K_2$ byte folds $P[c,r]$ into the loop-invariant base constant (for instance, $K_2[2,1] \oplus P[3,1]$ on Side~B and $K_2[1,r] \oplus P[1,r]$ on Side~A).
 
@@ -389,7 +409,7 @@ Table~\ref{tab:sbox_cost} lists the exact S-box cost per valid Rounds 1--4 solut
 
 On Side~A, each $k_{2,02}$ step runs 4 unconditional S-boxes ($s_{1,2}$, $S(Z_1[3,1]\oplus Y_2[3,1])$, $S^{-1}(q_1)$, $S(Y_2[3,2]\oplus Z_1[3,2])$), 2 conditional S-boxes when $H[0]$ is non-empty ($64.22\%$), and 4 S-boxes per $e_0 \in H[0]$ (mean $1.0371$). That equals $4 + 2(0.6422) + 4(1.0371) = 9.433$ S-boxes per $k_{2,02}$, or $9.433 / 1.0371 = 9.095$ S-boxes per Side-A entry, which gives $9.095 / 0.99609 = 9.131$ ($\approx 9.14$ including outer loop amortization) S-boxes per valid Rounds 1--4 solution. Side~B uses $3.3$ S-boxes per entry ($5.5 \times 10^7$ total), which amortizes to $\approx 0.25$--$0.30$ S-boxes per solution over a single collision ($217.5\text{M}$ solutions).
 
-For the Rounds 5--7 tail check, we report both numbers explicitly:
+For the Rounds 5--7 tail check, we report both counts:
 \begin{itemize}
   \item \emph{Minimal early-abort S-box model ($49.1$ S-boxes/sol):} In a minimal S-box implementation, $\SB(Y_3)$ is already stored inside $H[0..3]$ and $\SB(K_2[\text{col } 3])$ is already computed on Side~B, so computing $Y_4 \to Y_5 \to Y_6 \to Y_7[0,0]$ needs $16$ (Round~4) $+ 16$ (Round~5) $+ 4$ (Round~6 diagonal~0) $+ 12$ ($RK_4, RK_5, RK_6$) $+ 1$ ($0.793\%$ remaining columns + lookup) $= 49.1$ S-boxes. Adding Side~A ($9.14$) and Side~B ($0.30$) gives $58.5$ S-boxes/sol $= 0.430$ equivalent 7-round AES-256 evaluations per solution, or
   \[
@@ -424,23 +444,24 @@ Speedup vs.\ K\"olbl ($2^{38.3}$)~\cite{Kolbl2026} & $3{,}618\times$ & $1{,}935\
 \end{table}
 
 \paragraph{Memory and cache trade-off.}
-K\"olbl's solver uses only about 128~KB per thread (L2-resident), while v1 uses 24~MB (8.7~MB L3-resident hot array) and v2 uses about 204~MB shared read-only across all threads ($2$~MB bitset $B_{\mathrm{bit}}$, $128$~MB $B_{\mathrm{first}}$, $70$~MB $B_{\mathrm{ovf}}$, and $5.2$~MB Superbox tables). Because $B_{\mathrm{first}}$ and $B_{\mathrm{ovf}}$ do not fit in L3 cache, naive random probes would stall on TLB page walks and DRAM latency. Three implementation choices remove that stall in \texttt{aes256\_7r\_fast.c}: (1) allocating $B_{\mathrm{first}}$ and $B_{\mathrm{ovf}}$ with 2~MB Transparent Hugepages (\texttt{MADV\_HUGEPAGE}), cutting DTLB miss overhead by $\sim 95\%$; (2) filtering $36.9\%$ of empty buckets in the 2~MB L3-resident bitset before DRAM reads; and (3) splitting probing into a two-stage sliding-window prefetch pipeline (\texttt{PF\_DIST = 24}) over $B_{\mathrm{first}}$ (Pass~2a) and deferred overflow chains $B_{\mathrm{ovf}}$ (Pass~2b) to maintain high memory-level parallelism without filling CPU line-fill buffers.
+K\"olbl's solver uses only about 128~KB per thread (L2-resident), while v1 uses 24~MB (8.7~MB L3-resident hot array) and v2 uses about 204~MB shared read-only across all threads ($2$~MB bitset $B_{\mathrm{bit}}$, $128$~MB $B_{\mathrm{first}}$, $70$~MB $B_{\mathrm{ovf}}$, and $5.2$~MB Superbox tables). Because $B_{\mathrm{first}}$ and $B_{\mathrm{ovf}}$ do not fit in L3 cache, naive random probes would stall on TLB page walks and DRAM latency. Three implementation choices remove that stall in \texttt{aes256\_\allowbreak 7r\_\allowbreak fast.c}. First, we allocate $B_{\mathrm{first}}$ and $B_{\mathrm{ovf}}$ with 2~MB Transparent Hugepages (\texttt{MADV\_\allowbreak HUGEPAGE}), which cuts DTLB miss overhead by $\sim 95\%$. Second, we filter out $36.9\%$ of empty buckets in the 2~MB L3-resident bitset before reading DRAM. Third, we split probing into a two-stage sliding-window prefetch pipeline (\texttt{PF\_DIST = 24}) over $B_{\mathrm{first}}$ (Pass~2a) and deferred overflow chains $B_{\mathrm{ovf}}$ (Pass~2b) so memory-level parallelism stays high without filling CPU line-fill buffers.
 
 %======================================================================
 \section{Experimental Verification and Benchmarks}\label{sec:exp}
 %======================================================================
 
-We implemented v2 in C (\texttt{code/aes256\_7r\_fast.c}, OpenMP + x86 AES-NI) and checked every colliding pair independently against a pure-Python FIPS-197 reference (\texttt{code/aes\_core.py}, verified against FIPS-197 Appendix~C.1/C.3 and Python's \texttt{cryptography} library). Running \texttt{python3 code/verify\_all.py} checks all 18 colliding pairs in less than one second.
+We implemented v2 in C (\texttt{code/\allowbreak aes256\_\allowbreak 7r\_\allowbreak fast.c}, OpenMP + x86 AES-NI) and checked every colliding pair independently against a pure-Python FIPS-197 reference (\texttt{code/\allowbreak aes\_\allowbreak core.py}, verified against FIPS-197 Appendix~C.1/C.3 and Python's \texttt{cryptography} library). Running \texttt{python3 code/\allowbreak verify\_\allowbreak all.py} checks all 18 colliding pairs in less than one second.
 
 \subsection{Concrete Verified Colliding Pairs and Differential Trace}
 
-Table~\ref{tab:vectors} lists representative verified colliding key pairs for $P = 0^{128}$ (from both v1 and v2) together with both verified pairs for the ASCII plaintext $P = \text{``\texttt{AES256-7R-NOVEL!}''}$ (\texttt{4145533235362d37522d4e4f56454c21}). All 12 remaining $P = 0^{128}$ pairs are printed in Appendix~\ref{app:vectors} so that all 18 collisions are recorded in full. In every pair, $K_1$ and $K_2$ differ only in bytes~0 and~8 by \texttt{0x01}, and both keys give the exact same 7-round ciphertext $C$ and Davies--Meyer output $C \oplus P$.
+Table~\ref{tab:vectors} lists representative verified colliding key pairs for $P = 0^{128}$ (from both v1 and v2) together with both verified pairs for the ASCII plaintext $P = {}$``\texttt{AES256-\allowbreak 7R-\allowbreak NOVEL!}'' (\texttt{41455332\allowbreak 35362d37\allowbreak 522d4e4f\allowbreak 56454c21}). All 12 remaining $P = 0^{128}$ pairs are printed in Appendix~\ref{app:vectors} so that all 18 collisions are recorded in full. In every pair, $K_1$ and $K_2$ differ only in bytes~0 and~8 by \texttt{0x01}, and both keys give the exact same 7-round ciphertext $C$ and Davies--Meyer output $C \oplus P$.
 
 \begin{table}[t]
 \centering
-\caption{Selected FIPS-197-verified 7-round AES-256 fixed-plaintext colliding pairs. For every entry, $K_2 = K_1 \oplus (\texttt{01}\,\texttt{00}^7\,\texttt{01}\,\texttt{00}^{23})$ and $\AES\text{-}256_{7R}(K_1, P) = \AES\text{-}256_{7R}(K_2, P) = C$. The other 12 pairs appear in Appendix~\ref{app:vectors}, and all 18 are checked by \texttt{code/verify\_all.py}.}
+\caption{Selected FIPS-197-verified 7-round AES-256 fixed-plaintext colliding pairs. For every entry, $K_2 = K_1 \oplus (\texttt{01}\,\texttt{00}^7\,\texttt{01}\,\texttt{00}^{23})$ and $\AES\text{-}256_{7R}(K_1, P) = \AES\text{-}256_{7R}(K_2, P) = C$. The other 12 pairs appear in Appendix~\ref{app:vectors}, and all 18 are checked by \texttt{code/\allowbreak verify\_\allowbreak all.py}.}
 \label{tab:vectors}
 \scriptsize
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lll@{}}
 \toprule
 Run / ID & Plaintext $P$ (16 bytes) & Key $K_1$ (32 bytes) and Colliding Ciphertext $C$ (16 bytes) \\
@@ -464,21 +485,23 @@ v2-N \#1 & \texttt{4145533235362d37522d4e4f56454c21} & \texttt{K1: 41167995cef13
 v2-N \#2 & \texttt{4145533235362d37522d4e4f56454c21} & \texttt{K1: 413108a1f95cca8b52a603187dd2045e6b8a2d6b058872e0e773f006fd96d098} \\
          & (\texttt{"AES256-7R-NOVEL!"}, $21.07$~s) & \texttt{C : bb0794aba0f7e311fc037562bb5c1a56} \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
-Table~\ref{tab:trace} prints the exact round-by-round differential trace of \texttt{v2-N \#1} ($P = \text{``\texttt{AES256-7R-NOVEL!}''}$). One can see directly that $\Delta Y_4$ hits the four DDT-4 diagonal bytes $(\texttt{b3}, \texttt{58}, \texttt{45}, \texttt{f7})$, cancels $\Delta RK_4$ into $\Delta Y_5 = \Delta Y_6 = 0^{128}$, and collides in Round~7 with $b = \texttt{0x04}$ across all four columns of row~0.
+Table~\ref{tab:trace} prints the exact round-by-round differential trace of \texttt{v2-N \#1} ($P = {}$``\texttt{AES256-\allowbreak 7R-\allowbreak NOVEL!}''). One can see directly that $\Delta Y_4$ hits the four DDT-4 diagonal bytes $(\texttt{b3}, \texttt{58}, \texttt{45}, \texttt{f7})$, cancels $\Delta RK_4$ into $\Delta Y_5 = \Delta Y_6 = 0^{128}$, and collides in Round~7 with $b = \texttt{0x04}$ across all four columns of row~0.
 
 \begin{table}[t]
 \centering
-\caption{Exact round-by-round differential trace of \texttt{v2-N \#1} ($P = \text{``\texttt{AES256-7R-NOVEL!}''}$).}
+\caption{Exact round-by-round differential trace of \texttt{v2-N \#1} ($P = {}$``\texttt{AES256-7R-NOVEL!}'').}
 \label{tab:trace}
 \scriptsize
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}ccll@{}}
 \toprule
 Round $r$ & $\mathrm{wt}(\Delta Y_r)$ & Input difference $\Delta Y_r$ (hex, 16 bytes) & Round-key difference $\Delta RK_r$ (hex, 16 bytes) \\
 \midrule
-0 & --- & $\Delta P = \texttt{00000000000000000000000000000000}$ & \texttt{01000000000000000100000000000000} \\
+0 & - & $\Delta P = \texttt{00000000000000000000000000000000}$ & \texttt{01000000000000000100000000000000} \\
 1 & 2 & \texttt{01000000000000000100000000000000} & \texttt{00000000000000000000000000000000} \\
 2 & 8 & \texttt{3e1f1f21000000003e1f1f2100000000} & \texttt{01000000010000000000000000000000} \\
 3 & 16 & \texttt{80a55f311edd0446a3f958a228cecdd4} & \texttt{00000000000000000000000000000000} \\
@@ -486,39 +509,42 @@ Round $r$ & $\mathrm{wt}(\Delta Y_r)$ & Input difference $\Delta Y_r$ (hex, 16 b
 5 & 0 & \texttt{00000000000000000000000000000000} & \texttt{00000000000000000000000000000000} \\
 6 & 0 & \texttt{00000000000000000000000000000000} & \texttt{01000000010000000100000001000000} \\
 7 & 4 & \texttt{01000000010000000100000001000000} & \texttt{04000000040000000400000004000000} \\
-Out & 0 & $\Delta C = \texttt{00000000000000000000000000000000}$ & --- \\
+Out & 0 & $\Delta C = \texttt{00000000000000000000000000000000}$ & - \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \subsection{Empirical Counters and Hardware Benchmarks}
 
 Every measured counter agrees closely with theory:
 \begin{itemize}
-  \item \emph{Zero false positives:} In pure-Python algebraic testing (\texttt{verify\_theory.py}), $100.00\%$ of 24-bit matches satisfy $\Delta Y_5 = 0^{128}$, exact reconstructed $Y_3$, and exact $\Delta Y_7$ for both $P = 0^{128}$ and $P = \text{``\texttt{AES256-7R-NOVEL!}''}$. In v1, $1{,}123{,}007{,}287 / 1{,}123{,}007{,}287$ ($100.0000\%$) of emitted solutions satisfied $\Delta Y_5 = 0$.
-  \item \emph{Round-7 column-0 early-abort rate:} Across $1.320 \times 10^9$ solutions ($P = 0^{128}$, 8 hits), the empirical column-0 match rate was $0.79354\%$; across $4.947 \times 10^8$ solutions ($P = \text{``\texttt{AES256-7R-NOVEL!}''}$, 2 hits), it was $0.79343\%$. Both match~\eqref{eq:pcol0} ($0.79346\%$).
-  \item \emph{Inbound solutions per collision:} Pooling all 14 instrumented hits (4 hits in v1: $1{,}123{,}007{,}287$ sols; 8 hits in v2 $P=0^{128}$: $1{,}319{,}903{,}102$ sols; 2 hits in v2 \texttt{AES256-7R-NOVEL!}: $494{,}667{,}059$ sols) gives $2{,}937{,}577{,}448 / 14 = 209.83 \times 10^6 = 2^{27.64}$ valid Rounds 1--4 solutions per hit, within $3.5\%$ of the exact theoretical expectation $217.47 \times 10^6 = 2^{27.70}$ (and $2^{27.30}$ on the 8-hit $P=0^{128}$ v2 run alone).
+  \item \emph{Zero false positives:} In pure-Python algebraic testing (\texttt{verify\_\allowbreak theory.py}), $100.00\%$ of 24-bit matches satisfy $\Delta Y_5 = 0^{128}$, exact reconstructed $Y_3$, and exact $\Delta Y_7$ for both $P = 0^{128}$ and $P = {}$``\texttt{AES256-\allowbreak 7R-\allowbreak NOVEL!}''. In v1, $1{,}123{,}007{,}287 / 1{,}123{,}007{,}287$ ($100.0000\%$) of emitted solutions satisfied $\Delta Y_5 = 0$.
+  \item \emph{Round-7 column-0 early-abort rate:} Across $1.320 \times 10^9$ solutions ($P = 0^{128}$, 8 hits), the empirical column-0 match rate was $0.79354\%$. Across $4.947 \times 10^8$ solutions ($P = {}$``\texttt{AES256-\allowbreak 7R-\allowbreak NOVEL!}'', 2 hits), it was $0.79343\%$. Both match~\eqref{eq:pcol0} ($0.79346\%$).
+  \item \emph{Inbound solutions per collision:} Pooling all 14 instrumented hits (4 hits in v1 with $1{,}123{,}007{,}287$ sols, 8 hits in v2 on $P=0^{128}$ with $1{,}319{,}903{,}102$ sols, and 2 hits in v2 on \texttt{AES256-\allowbreak 7R-\allowbreak NOVEL!} with $494{,}667{,}059$ sols) gives $2{,}937{,}577{,}448 / 14 = 209.83 \times 10^6 = 2^{27.64}$ valid Rounds 1--4 solutions per hit, within $3.5\%$ of the exact theoretical expectation $217.47 \times 10^6 = 2^{27.70}$ (and $2^{27.30}$ on the 8-hit $P=0^{128}$ v2 run alone).
 \end{itemize}
 
-Table~\ref{tab:bench} summarizes measured timings. On 4 x86-64 cores (Intel Core Ultra 5 225H, \texttt{OMP\_NUM\_THREADS=4}), v2 builds Side~B in $0.606$~s and streams $29.43\text{M}$ valid Rounds 1--4 solutions per second ($7.36\text{M}$/s/core, $34.5\times$ higher per-core throughput than v1's $0.213\text{M}$/s/core). Finding 8 collisions on $P=0^{128}$ took $45.454$~s total ($5.682$~s/hit on 4 cores = $22.73$ empirical core-seconds/hit, or $29.93$ expected core-seconds/hit at $2^{27.70}$ solutions). Compared to K\"olbl's 22 minutes on 64 AMD EPYC 7B13 cores for $\mathbb{E}=1.23$ collisions ($\approx 68{,}700$ core-seconds/hit), v2 is roughly $2{,}300\times$ faster in core-seconds.
+Table~\ref{tab:bench} summarizes measured timings. On 4 x86-64 cores (Intel Core Ultra 5 225H, \texttt{OMP\_\allowbreak NUM\_\allowbreak THREADS=4}), v2 builds Side~B in $0.606$~s and streams $29.43\text{M}$ valid Rounds 1--4 solutions per second ($7.36\text{M}$/s/core, $34.5\times$ higher per-core throughput than v1's $0.213\text{M}$/s/core). Finding 8 collisions on $P=0^{128}$ took $45.454$~s total ($5.682$~s/hit on 4 cores = $22.73$ empirical core-seconds/hit, or $29.93$ expected core-seconds/hit at $2^{27.70}$ solutions). Compared to K\"olbl's 22 minutes on 64 AMD EPYC 7B13 cores for $\mathbb{E}=1.23$ collisions ($\approx 68{,}700$ core-seconds/hit), v2 is roughly $2{,}300\times$ faster in core-seconds.
 
-Because x86 AES-NI runs full AES rounds in dedicated hardware while hash probes use general-purpose load/store ports, we also measured a pure AES-NI 7-round encryption baseline on the same 4 cores: $230.9 \times 10^6$ 7-round AES-256 evaluations per second ($2^{27.78}$/s). At $7.48$ expected wall-clock seconds per hit on 4 cores ($29.93 / 4$), our attack corresponds to $2^{30.69}$ hardware AES-NI silicon-equivalent evaluations ($2^{30.29}$ empirical)---still $196\times$ faster than $2^{38.3}$ even against dedicated AES-NI hardware.
+Because x86 AES-NI runs full AES rounds in dedicated hardware while hash probes use general-purpose load/store ports, we also measured a pure AES-NI 7-round encryption baseline on the same 4 cores: $230.9 \times 10^6$ 7-round AES-256 evaluations per second ($2^{27.78}$/s). At $7.48$ expected wall-clock seconds per hit on 4 cores ($29.93 / 4$), our attack matches $2^{30.69}$ hardware AES-NI silicon-equivalent evaluations ($2^{30.29}$ empirical), which is still $196\times$ faster than $2^{38.3}$ even against dedicated AES-NI hardware.
 
 \begin{table}[t]
 \centering
 \caption{Measured runtime and hardware AES-NI silicon-equivalent benchmarks for 7-round fixed-plaintext AES-256.}
 \label{tab:bench}
 \small
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
 Run / Reference & Cores & Throughput & Wall-s / hit & Core-s / hit & S-box-equiv & HW AES-NI equiv \\
 \midrule
-K\"olbl~\cite{Kolbl2026} (EPYC 7B13) & 64 & --- & $\approx 1{,}073$~s & $\approx 68{,}700$ & $2^{38.3}$ & $2^{38.3}$ \\
+K\"olbl~\cite{Kolbl2026} (EPYC 7B13) & 64 & - & $\approx 1{,}073$~s & $\approx 68{,}700$ & $2^{38.3}$ & $2^{38.3}$ \\
 v1 ($P=0^{128}$, 4 hits) & 14 & $2.98\text{M}$/s & $67.7$~s & $948$ & $2^{30.53}$ & $2^{35.09}$ \\
 v2 ($P=0^{128}$, 8 hits) & 4 & $29.43\text{M}$/s & $5.68$~s & $22.73$ ($29.93$ exp.) & $2^{26.08}$ / $2^{26.98}$ & $2^{30.29}$ ($2^{30.69}$ exp.) \\
-v2 (\texttt{NOVEL!}, 2 hits) & 4 & $24.36\text{M}$/s & $10.54$~s & $42.15$ ($37.34$ exp.) & $2^{26.66}$ / $2^{27.57}$ & --- \\
+v2 (\texttt{NOVEL!}, 2 hits) & 4 & $24.36\text{M}$/s & $10.54$~s & $42.15$ ($37.34$ exp.) & $2^{26.66}$ / $2^{27.57}$ & - \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 %======================================================================
@@ -527,29 +553,30 @@ v2 (\texttt{NOVEL!}, 2 hits) & 4 & $24.36\text{M}$/s & $10.54$~s & $42.15$ ($37.
 
 Does the same Dual-Subspace $\InvMC$ Superbox MITM join beat K\"olbl~\cite{Kolbl2026} on 4-round AES-128 ($2^{43.7}$) or 6-round AES-192 ($2^{48.4}$)? We tested both ciphers directly and found that the answer is \emph{no}. These negative results are useful because they show the exact algebraic reason why AES-256 collapses so much further.
 
-\subsection{4-Round Fixed-Plaintext AES-128 ($N_k = 4$)}
+\subsection{4-Round Fixed-Plaintext AES-128 (\texorpdfstring{$N_k = 4$}{Nk = 4})}
 
 We target the exact 23-active-S-box 4-round AES-128 trail with round-key column masks $K_0 = \texttt{0130}$, $K_1 = \texttt{2230}$, $K_2 = \texttt{2021}$, $K_3 = \texttt{0220}$, $K_4 = \texttt{0020}$ (2 active KS S-boxes at $W_7[1]$ and $W_{11}[1]$, 21 active state S-boxes across Rounds 1--4: $3 \to 13 \to 4 \to 1$). For a valid DDT-4 pair $(a, b)$ and $u_2$ (for example $a = \texttt{0xd2}, b = \texttt{0xd6}, u = (\texttt{0x97}, \texttt{0xdb}, \texttt{0x8f}, \texttt{0x52})$), we build three R1--R2 $\InvMC$ Superbox tables $H_{12}[0..2]$ of sizes $|H_0|=320$, $|H_1|=320$, and $|H_2|=288$.
 
 Let $m_c = \InvMC(W_c)$ for $c \in \{4,5,6\}$, and write $iy_c = \InvMC(Y_1[\text{col } c])$. In AES-128, $W_4 = W_0 \oplus \SubWord(\RotWord(W_3)) \oplus (1,0,0,0)^T$ and $W_5 = W_1 \oplus W_4$. Expressing $W_4$ in terms of $(W_4[0], m_4[0], m_4[1], m_4[2])$ gives $m_4[3] = W_4[0] \oplus 2 m_4[0] \oplus 3 m_4[1] \oplus m_4[2]$ and couples $m_4[2]$ into three bytes of $W_5$:
-\[
-W_5[1] = W_1[1] \oplus w_{4,1}^{\mathrm{const}} \oplus 2 m_4[2], \quad
-W_5[2] = W_6[2] \oplus S^{-1}(m_4[2] \oplus iy_0[2]), \quad
-W_5[3] = W_1[3] \oplus w_{4,3}^{\mathrm{const}} \oplus 3 m_4[2].
-\]
+\begin{align*}
+W_5[1] &= W_1[1] \oplus w_{4,1}^{\mathrm{const}} \oplus 2 m_4[2], \\
+W_5[2] &= W_6[2] \oplus S^{-1}(m_4[2] \oplus iy_0[2]), \\
+W_5[3] &= W_1[3] \oplus w_{4,3}^{\mathrm{const}} \oplus 3 m_4[2].
+\end{align*}
 Checking the $\InvMC$ matrix over $\F_{2^8}$ shows an exact cancellation: in row~0 ($[14,11,13,9]$) and row~1 ($[9,14,11,13]$), the linear coefficient of $m_4[2]$ equals the coefficient of $W_5[2]$:
 \[
 11 \cdot 2 \oplus 9 \cdot 3 = 13, \qquad 14 \cdot 2 \oplus 13 \cdot 3 = 11 \quad \text{in } \F_{2^8}.
 \]
-Therefore, taking the linear combination $\InvMC(W_5)[1] \oplus (11/13)\InvMC(W_5)[0]$ cancels \emph{both} $m_4[2]$ and the nonlinear term $W_5[2]$ at the same time. Specifically, with $C_0 = 145$, $C_1 = 56$, and $C_3 = 217$ in $\F_{2^8}$,
-\[
-m_5[1] = \frac{11}{13} m_5[0] \oplus C_0 (W_1[0] \oplus W_4[0]) \oplus C_1 (W_1[1] \oplus w_{4,1}^{\mathrm{const}}) \oplus C_3 (W_1[3] \oplus w_{4,3}^{\mathrm{const}}).
-\]
-Splitting this sum by a 1-byte guess $\sigma \in \F_{2^8}$ separates Side~A $(e_0, m_4[0], W_4[0])$ from Side~B $(e_1, e_2)$ completely: on Side~A, $\sigma$ determines $W_2[1] = S^{-1}(\alpha(A) \oplus \sigma)$ and hence $m_4[2]$ linearly; on Side~B, $\sigma$ determines $W_1[3] = S^{-1}(q)$ linearly from $e_1$. The remaining three byte constraints ($W_6[0] \oplus W_6[1]$, $W_6[1] \oplus W_6[2]$, and $m_5[0]$) form a 24-bit hash join $(P_1, P_2, P_3)$ that satisfies all 12 bytes of $\Delta \SB(Y_2)[\text{col } 0..2]$ and the $W_7[1]$ key-schedule transition simultaneously.
+So taking the linear combination $\InvMC(W_5)[1] \oplus (11/13)\InvMC(W_5)[0]$ cancels \emph{both} $m_4[2]$ and the nonlinear term $W_5[2]$ at the same time. With $C_0 = 145$, $C_1 = 56$, and $C_3 = 217$ in $\F_{2^8}$, we get
+\begin{align*}
+m_5[1] &= \frac{11}{13} m_5[0] \oplus C_0 (W_1[0] \oplus W_4[0]) \\
+       &\quad \oplus C_1 (W_1[1] \oplus w_{4,1}^{\mathrm{const}}) \oplus C_3 (W_1[3] \oplus w_{4,3}^{\mathrm{const}}).
+\end{align*}
+Splitting this sum with a 1-byte guess $\sigma \in \F_{2^8}$ separates Side~A $(e_0, m_4[0], W_4[0])$ from Side~B $(e_1, e_2)$ completely. On Side~A, $\sigma$ gives $W_2[1] = S^{-1}(\alpha(A) \oplus \sigma)$ and then $m_4[2]$ linearly. On Side~B, $\sigma$ gives $W_1[3] = S^{-1}(q)$ linearly from $e_1$. The remaining three byte constraints ($W_6[0] \oplus W_6[1]$, $W_6[1] \oplus W_6[2]$, and $m_5[0]$) form a 24-bit hash join $(P_1, P_2, P_3)$ that satisfies all 12 bytes of $\Delta \SB(Y_2)[\text{col } 0..2]$ and the $W_7[1]$ key-schedule step at the same time.
 
-We implemented this 24-bit join in C+AES-NI (\texttt{aes128\_4r\_mitm\_proto.c}, 6~MB/thread, L3-resident) and verified $2{,}764{,}590 / 2{,}764{,}590$ ($100.00\%$) exact matches against FIPS-197 4-round AES-128, with $W_{11}[1]$ ($1/64$) and $Y_1[3,1]$ ($1/128$) matching theory closely. Even with this exact algebraic collapse, the remaining outbound probability is $2^{-7} (Y_1[3,1]) \cdot 2^{-6} (W_{11}[1]) \cdot 2^{-27} (\text{R3}) \cdot 2^{-7} (\text{R4}) = 2^{-47}$, while one trail gives $1024 \cdot |H_1||H_2|/2^8 \approx 2^{26.49}$ matches for $1024 \cdot |H_0| \cdot 2^{16} \approx 2^{34.32}$ Side-A steps. Normalizing by 80 S-boxes per 4-round AES-128 evaluation gives $2^{49.19}$ (amortizing the 3 $\sigma$-independent S-boxes) to $2^{51.68}$ (counting all S-boxes and verification). This beats the $2^{64}$ birthday bound by $12$--$15$ bits, but stays $5.5$--$8.0$ bits slower than K\"olbl's $2^{43.7}$ attack~\cite{Kolbl2026}.
+We implemented this 24-bit join in C+AES-NI (\texttt{aes128\_\allowbreak 4r\_\allowbreak mitm\_\allowbreak proto.c}, 6~MB/thread, L3-resident) and verified $2{,}764{,}590 / 2{,}764{,}590$ ($100.00\%$) exact matches against FIPS-197 4-round AES-128, with $W_{11}[1]$ ($1/64$) and $Y_1[3,1]$ ($1/128$) matching theory closely. Even with this exact algebraic collapse, the remaining outbound probability is $2^{-7} (Y_1[3,1]) \cdot 2^{-6} (W_{11}[1]) \cdot 2^{-27} (\text{R3}) \cdot 2^{-7} (\text{R4}) = 2^{-47}$, while one trail gives $1024 \cdot |H_1||H_2|/2^8 \approx 2^{26.49}$ matches for $1024 \cdot |H_0| \cdot 2^{16} \approx 2^{34.32}$ Side-A steps. Normalizing by 80 S-boxes per 4-round AES-128 evaluation gives $2^{49.19}$ (amortizing the 3 $\sigma$-independent S-boxes) to $2^{51.68}$ (counting all S-boxes and verification). This beats the $2^{64}$ birthday bound by $12$--$15$ bits, but stays $5.5$--$8.0$ bits slower than K\"olbl's $2^{43.7}$ attack~\cite{Kolbl2026}.
 
-\subsection{6-Round Fixed-Plaintext AES-192 ($N_k = 6$)}
+\subsection{6-Round Fixed-Plaintext AES-192 (\texorpdfstring{$N_k = 6$}{Nk = 6})}
 
 On 6-round AES-192, our search found a 29-active-S-box trail with $\Delta Y_4 = 0$ that is distinct from K\"olbl's 27-active-S-box (\texttt{0x3b}) trail:
 \[
@@ -557,7 +584,7 @@ On 6-round AES-192, our search found a 29-active-S-box trail with $\Delta Y_4 = 
 \]
 based on the \emph{unique} DDT-4 fixed point $a = b = \texttt{0xc5}$ of the AES S-box ($\DDT[\texttt{0xc5}][\texttt{0xc5}] = 4$, verified over all 255 nonzero differences). Only 1 key-schedule S-box is active ($W_5[3]$), Round~5 has 0 active S-boxes (probability~1), and Round~6 has 1 active S-box ($\texttt{0xc5} \to \texttt{0xc5}$, probability $4/256 = 2^{-6}$).
 
-Because the entire outbound probability is just $2^{-6}$, solving Rounds 1--4 fast would give a very strong 6-round attack. We derived and verified (100/100 random FIPS-197 keys in \texttt{verify\_6r\_aes192\_y4zero.py}) an exact 11-byte closed-form elimination from Round~4, column~2 of Round~1, and the AES-192 key schedule. Given $(W_{11}, Y_1[\text{col } 2], Z_3[\text{diag } 3], Y_3[\text{diag } 3])$ and the fixed active bytes $(W_0[2], W_1[3], W_5[3])$, the elimination solves 11 bytes directly:
+Because the entire outbound probability is just $2^{-6}$, solving Rounds 1--4 fast would give a very strong 6-round attack. We derived and verified (100/100 random FIPS-197 keys in \texttt{verify\_\allowbreak 6r\_\allowbreak aes192\_\allowbreak y4zero.py}) an exact 11-byte closed-form elimination from Round~4, column~2 of Round~1, and the AES-192 key schedule. Given $(W_{11}, Y_1[\text{col } 2], Z_3[\text{diag } 3], Y_3[\text{diag } 3])$ and the fixed active bytes $(W_0[2], W_1[3], W_5[3])$, the elimination solves 11 bytes directly:
 \begin{enumerate}
   \item $W_{10}[3] = W_{11}[3] \oplus W_5[3]$, $W_6[2] = W_0[2] \oplus S(W_5[3])$, and $W_6[1] = Y_3[0,1] \oplus Z_3[0,1] \oplus S(W_{11}[2])$.
   \item Let $x = Y_1[\text{col } 2] \oplus W_6$. Because $x_1, x_2$ are now known and rows 2 and 3 of $\InvMC(x)$ equal $S(W_0[2])$ and $S(W_1[3])$, we solve $(x_0, x_3)$ from the $2 \times 2$ linear system
@@ -566,12 +593,20 @@ Because the entire outbound probability is just $2^{-6}$, solving Rounds 1--4 fa
   = \begin{pmatrix} S(W_0[2]) \oplus 9 x_1 \oplus 14 x_2 \\ S(W_1[3]) \oplus 13 x_1 \oplus 9 x_2 \end{pmatrix},
   \]
   whose determinant is $13 \cdot 14 \oplus 11 \cdot 11 = \texttt{0x03} \neq 0$ in $\F_{2^8}$ (with inverse \texttt{0xf6}). This gives $W_6[0] = x_0 \oplus Y_1[2,0]$ and $W_6[3] = x_3 \oplus Y_1[2,3]$.
-  \item Then $W_7[3] = W_1[3] \oplus W_6[3]$, $W_7[2] = Y_3[1,2] \oplus Z_3[1,2] \oplus W_6[2] \oplus S(W_{11}[3])$, $W_2[0] = S^{-1}(\InvMC(x)[0])$, $W_3[1] = S^{-1}(\InvMC(x)[1])$, $W_8[3] = Y_3[2,3] \oplus Z_3[2,3] \oplus W_1[3] \oplus S(W_{11}[0])$, $W_9[0] = Y_3[3,0] \oplus Z_3[3,0] \oplus W_2[0] \oplus W_6[0] \oplus S(W_{11}[1]) \oplus \texttt{0x02}$, $W_7[0] = W_8[0] \oplus W_2[0]$, and $W_9[1] = W_8[1] \oplus W_3[1]$.
+  \item Finally, the remaining eight bytes follow directly:
+  \begin{align*}
+  W_7[3] &= W_1[3] \oplus W_6[3], \qquad W_7[0] = W_8[0] \oplus W_2[0], \\
+  W_2[0] &= S^{-1}(\InvMC(x)[0]), \qquad W_3[1] = S^{-1}(\InvMC(x)[1]), \\
+  W_9[1] &= W_8[1] \oplus W_3[1], \\
+  W_7[2] &= Y_3[1,2] \oplus Z_3[1,2] \oplus W_6[2] \oplus S(W_{11}[3]), \\
+  W_8[3] &= Y_3[2,3] \oplus Z_3[2,3] \oplus W_1[3] \oplus S(W_{11}[0]), \\
+  W_9[0] &= Y_3[3,0] \oplus Z_3[3,0] \oplus W_2[0] \oplus W_6[0] \oplus S(W_{11}[1]) \oplus \texttt{0x02}.
+  \end{align*}
 \end{enumerate}
 
 Even after eliminating 11 bytes in closed form, the remaining 12 byte equations across columns 0, 1, and 3 of Round~1 resist clean splitting. Because $N_k = 6$ leaves only 2 free words ($W_6, W_7$) in $K_1$, the key schedule places $W_4 = W_9 \oplus W_{10}$ and $W_5 = W_{10} \oplus W_{11}$ straight into columns 0 and 1 of $\InvMC(Y_1 \oplus K_1)$, mixing all four words $(W_8, W_9, W_{10}, W_{11})$ inside $\InvS$ calls. Across the remaining 104-bit coupled system, any 2-list MITM join faces a lower bound of $\ge 2^{52}$ steps plus the 6-bit Round-6 filter ($\ge 2^{58}$ raw, or $\ge 2^{51.2}$ S-box-normalized), which does not beat K\"olbl's $2^{48.4}$.
 
-\subsection{Unified Takeaway: The Role of $N_k - 4$ Free Words in $K_1$}
+\subsection{Unified Takeaway: The Role of \texorpdfstring{$N_k - 4$}{Nk - 4} Free Words in \texorpdfstring{$K_1$}{K1}}
 
 Table~\ref{tab:nk_compare} compares all three AES key sizes. In a fixed-plaintext attack, $K_1 = Y_2 \oplus \MC(\SR(\SB(P \oplus K_0)))$ binds $K_1$ to $K_0$. The number $N_k - 4$ counts how many words of $K_1$ are independent master-key words:
 \begin{itemize}
@@ -585,30 +620,32 @@ Table~\ref{tab:nk_compare} compares all three AES key sizes. In a fixed-plaintex
 \caption{Effect of $N_k - 4$ free words in $K_1$ on fixed-plaintext $\InvMC$ Superbox MITM attacks.}
 \label{tab:nk_compare}
 \small
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lccccc@{}}
 \toprule
 Cipher & $N_k - 4$ & Target & Our Superbox MITM & K\"olbl~\cite{Kolbl2026} & Limiting Factor \\
 \midrule
 AES-128 & 0 & 4R & $2^{49.19}$--$2^{51.68}$ & $2^{43.7}$ & All 4 $K_1$ cols coupled to $K_0$ \\
 AES-192 & 2 & 6R & $\ge 2^{51.2}$ (\texttt{0xc5} trail) & $2^{48.4}$ & 4-word $\InvS$ coupling in R1 cols 0,1 \\
-AES-256 & 4 & 7R & $\mathbf{2^{26.48}\text{--}2^{27.38}}$ & $2^{38.3}$ & Only 1 feedback col ($W_7$); $q_3$ localized \\
+AES-256 & 4 & 7R & $\mathbf{2^{26.48}\text{--}2^{27.38}}$ & $2^{38.3}$ & Only 1 feedback col ($W_7$), $q_3$ localized \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 %======================================================================
-\section{Exact $\F_{2^8}$ Barriers for 8-Round Fixed-$P$ AES-256}\label{sec:8r}
+\section{Exact \texorpdfstring{$\F_{2^8}$}{F\_2\textasciicircum{}8} Barriers for 8-Round Fixed-\texorpdfstring{$P$}{P} AES-256}\label{sec:8r}
 %======================================================================
 
-Can the 7-round attack be extended to 8-round 1-block fixed-plaintext AES-256 below the $2^{64}$ birthday bound (Open Problem~1 of~\cite{Kolbl2026})? No---for concrete algebraic reasons that we check across all three boundary classes over $\F_{2^8}$.
+Can the 7-round attack be extended to 8-round 1-block fixed-plaintext AES-256 below the $2^{64}$ birthday bound (Open Problem~1 of~\cite{Kolbl2026})? No, for concrete algebraic reasons that we check across all three boundary classes over $\F_{2^8}$.
 
 \subsection{Search Coverage Across Classes A, B, and C}
 
-An 8-round fixed-plaintext trail consists of 9 round-key differences $\Delta RK_0, \dots, \Delta RK_8$ (36 words $W_0, \dots, W_{35}$) and 8 state rounds $Y_1, \dots, Y_8$ with $\Delta Y_1 = \Delta RK_0$ and $\Delta C = 0^{128}$. We divide all possible trails into three exhaustive classes:
+An 8-round fixed-plaintext trail consists of 9 round-key differences $\Delta RK_0, \dots, \Delta RK_8$ (36 words $W_0, \dots, W_{35}$) and 8 state rounds $Y_1, \dots, Y_8$ with $\Delta Y_1 = \Delta RK_0$ and $\Delta C = 0^{128}$. We divide all possible trails into three classes covering all cases:
 \begin{itemize}
-  \item \emph{Class~A ($\Delta RK_8 = 0$):} Parameterized algebraically by the four nonlinear key-schedule output words $(s_1, s_3, s_5, s_7)$ working backward from $\Delta RK_8 = 0$. We ran $100\%$ exhaustive enumeration for $\text{KS} \le 2$ ($208$ schedules) and $\text{KS} \le 4$ ($14{,}880$ schedules), plus $26{,}680$ full structured schedules with $\text{KS} \le 8$ and full-column local collisions up to $\text{KS} \le 16$.
+  \item \emph{Class~A ($\Delta RK_8 = 0$):} Parameterized algebraically by the four nonlinear key-schedule output words $(s_1, s_3, s_5, s_7)$ working backward from $\Delta RK_8 = 0$. We ran $100\%$ complete enumeration for $\text{KS} \le 2$ ($208$ schedules) and $\text{KS} \le 4$ ($14{,}880$ schedules), plus $26{,}680$ full structured schedules with $\text{KS} \le 8$ and full-column local collisions up to $\text{KS} \le 16$.
   \item \emph{Class~B ($\Delta RK_0 = 0$):} Forces $\Delta Y_1 = 0$. We enumerated $360$ schedules with $\text{wt}(\Delta RK_1) \le 2, \text{KS} \le 4$ and $818$ schedules with $\text{wt}(\Delta RK_1) \le 4$ and full-column patterns up to $\text{KS} \le 8$.
-  \item \emph{Class~C ($\Delta RK_0 \neq 0, \Delta RK_8 \neq 0$):} Split into four subfamilies: C1 ($\Delta Y_7 = 0$ $\RotWord$-avoiding tails, $683$ schedules plus $100\%$ exhaustive 1-byte tails for $\text{KS} \le 6$), C2 (middle-out $\Delta RK_m = 0$ for $m \in \{1..7\}$, $2{,}974$ schedules), C3-BWD (all $1 \le \text{wt}(\Delta RK_8) \le 4$, $17{,}127$ schedules), and C3-FWD (forward local collisions $\Delta Y_1 \in \{1,2\} \to \Delta Y_2 = 0$, $4{,}811$ schedules), totaling more than $25{,}595$ unique realizable schedules.
+  \item \emph{Class~C ($\Delta RK_0 \neq 0, \Delta RK_8 \neq 0$):} Split into four subfamilies: C1 ($\Delta Y_7 = 0$ $\RotWord$-avoiding tails, $683$ schedules plus all 1-byte tails for $\text{KS} \le 6$), C2 (middle-out $\Delta RK_m = 0$ for $m \in \{1..7\}$, $2{,}974$ schedules), C3-BWD (all $1 \le \text{wt}(\Delta RK_8) \le 4$, $17{,}127$ schedules), and C3-FWD (forward local collisions $\Delta Y_1 \in \{1,2\} \to \Delta Y_2 = 0$, $4{,}811$ schedules), totaling more than $25{,}595$ unique realizable schedules.
 \end{itemize}
 Table~\ref{tab:8r_coverage} summarizes the search scope and exact $\F_{2^8}$ audit counts. Every schedule was scored with both Active S-Box DP and exact Truncated Outbound Byte-Condition DP ($\min(|a|, 4-|b|)$ per active MixColumns column plus $\text{wt}(\Delta Y_8)$ in Round~8), testing both 2-round and 3-round inbounds at every round position $r_{\mathrm{inb}}$.
 
@@ -617,6 +654,7 @@ Table~\ref{tab:8r_coverage} summarizes the search scope and exact $\F_{2^8}$ aud
 \caption{Search coverage and exact $\F_{2^8}$ realizability audit across Classes A, B, and C for 8-round fixed-$P$ AES-256.}
 \label{tab:8r_coverage}
 \scriptsize
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lcccc@{}}
 \toprule
 Class & Unique Realizable KS Evaluated & Top Trails Audited ($\F_{2^8}$) & $\F_{2^8}$-Realizable & Best Fixed-$P$ ($r_{\mathrm{inb}} \le 2$) \\
@@ -625,39 +663,41 @@ Class~A ($\Delta RK_8 = 0$) & $26{,}680 + 14{,}880 + 208$ & $120+$ & $1$ (0/80 f
 Class~B ($\Delta RK_0 = 0$) & $818 + 360$ & $84$ & $1$ (1/64 for $\text{KS}\le 8$) & \texttt{\#5}: $\text{Trunc}=16\text{B}$ ($\ge 2^{112}$) \\
 Class~C ($\Delta RK_0,\Delta RK_8\neq 0$) & $25{,}595+$ & $298$ & $95$ & \texttt{\#2}: $14\text{B}$ ($13\text{B}$ fwd, $\ge 2^{94}$) \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
-\subsection{The $73.5\%$ Truncated-DP False-Positive Trap}
+\subsection{The \texorpdfstring{$73.5\%$}{73.5\%} Truncated-DP False-Positive Trap}
 
 Standard bytewise truncated DP checks only that every active MixColumns column has input weight plus output weight at least~5. When the AES-256 key schedule also copies identical column differences across multiple rounds, this local MDS test is \emph{not} enough to guarantee that a nonzero byte assignment exists over $\F_{2^8}$.
 
-To check true realizability, we built a combined linear system over $\F_{2^8}$ (\texttt{0x11b}) enforcing all 36 key-schedule word equations and all 7 MixColumns layers simultaneously, and ran exact row-reduced echelon form (RREF) elimination. Across $362$ top low-cost truncated trails audited in Classes~A, B, and C, \textbf{266 trails ($73.5\%$) collapsed as mathematically unrealizable over $\F_{2^8}$}.
+To check true realizability, we built a combined linear system over $\F_{2^8}$ (\texttt{0x11b}) enforcing all 36 key-schedule word equations and all 7 MixColumns layers at once, and ran exact row-reduced echelon form (RREF) elimination. Across $362$ top low-cost truncated trails audited in Classes~A, B, and C, \textbf{266 trails ($73.5\%$) collapsed as mathematically unrealizable over $\F_{2^8}$}.
 
 Two mechanisms explain most of these false positives:
 \begin{itemize}
-  \item \emph{Class~A ($\Delta RK_8 = 0$) MDS collapse:} All \textbf{80 out of 80 ($100\%$)} top Class~A trails with $\text{KS} \le 4$ and $100\%$ of full-column local-collision trails that looked $< 2^{64}$ failed $\F_{2^8}$ RREF. Setting $\Delta RK_8 = 0$ forces $W_{11} = W_{19} = W_{27} = 0$ ($\text{KS} \ge 1$) and repeats column vectors across rounds. Any 1-byte local collision ($\Delta Y_7 = 1 \to \Delta Y_8 = 0$) locks a column difference into $\MC(e_r) \cdot \F_{2^8}$; canceling that vector in an earlier round with weight 1 or 2 requires $\text{wt}(\MC(e_{r'}) \oplus \MC(e_r)) \le 2$, which violates the MDS branch number~5 of $\MC$.
+  \item \emph{Class~A ($\Delta RK_8 = 0$) MDS collapse:} All \textbf{80 out of 80 ($100\%$)} top Class~A trails with $\text{KS} \le 4$ and $100\%$ of full-column local-collision trails that looked $< 2^{64}$ failed $\F_{2^8}$ RREF. Setting $\Delta RK_8 = 0$ forces $W_{11} = W_{19} = W_{27} = 0$ ($\text{KS} \ge 1$) and repeats column vectors across rounds. Any 1-byte local collision ($\Delta Y_7 = 1 \to \Delta Y_8 = 0$) locks a column difference into $\MC(e_r) \cdot \F_{2^8}$. Canceling that vector in an earlier round with weight 1 or 2 requires $\text{wt}(\MC(e_{r'}) \oplus \MC(e_r)) \le 2$, which violates the MDS branch number~5 of $\MC$.
   \item \emph{Class~B ($\Delta RK_0 = 0$) equal-column collapse:} Fixing $\Delta RK_0 = 0$ forces either $\Delta RK_2 = (f_2, f_2, f_2, f_2)$ or $\Delta RK_2 = 0$, causing equal-column MDS contradictions on $63/64$ top $\text{KS} \le 8$ trails and $20/20$ $\text{KS} \le 4$ trails, while the single realizable trail (\texttt{\#5}) still costs $\ge 2^{112}$.
 \end{itemize}
 Any 8-round complexity estimate from truncated bytewise DP without combined $\F_{2^8}$ RREF verification is therefore unreliable.
 
-\subsection{A Novel FIPS-197-Verified $\RotWord$-Avoiding 1-Byte Tail (Class~C1)}
+\subsection{A Novel FIPS-197-Verified \texorpdfstring{$\RotWord$}{RotWord}-Avoiding 1-Byte Tail (Class~C1)}
 
-Directly lifting the 7-round trail ($\Delta RK_6 = (a,a,a,a)$, $\Delta RK_7 = (b,b,b,b)$ in row~0) by one round fails at even $R = 8$: computing $RK_8$ applies $\RotWord$ to $W_{31}$, which is a 4-cycle on $\{0,1,2,3\}$ with no nonempty proper invariant subset. Thus row~0 shifts to row~3 and cannot cancel $\SR(\SB(Y_8))$ without activating all 16 bytes ($2^{-96}$--$2^{-128}$).
+Directly lifting the 7-round trail ($\Delta RK_6 = (a,a,a,a)$, $\Delta RK_7 = (b,b,b,b)$ in row~0) by one round fails at even $R = 8$: computing $RK_8$ applies $\RotWord$ to $W_{31}$, which is a 4-cycle on $\{0,1,2,3\}$ with no nonempty proper invariant subset. So row~0 shifts to row~3 and cannot cancel $\SR(\SB(Y_8))$ without activating all 16 bytes ($2^{-96}$--$2^{-128}$).
 
-However, our Class~C1 search found a clean way to bypass $\RotWord$ at Round~8. Put one active byte in column~3, row~3 of $\Delta RK_6$ ($W_{27}[3] = a$, mask \texttt{8000}), and put one active byte in column~2, row~3 of $\Delta RK_7$ ($W_{30}[3] = b$, mask \texttt{0800}), so that $\Delta RK_7 = \InvSR(\Delta RK_6)$ and $\mathbf{W_{31} = 0}$. Because $W_{31} = 0$, $\RotWord$ at Round~8 \emph{never fires}, giving $\Delta RK_8 = \Delta RK_6$. Entering Round~6 with 4 active bytes on the inverse diagonal of column~3 cancels $\Delta RK_6$ into $\Delta Y_7 = 0$; Round~7 adds $\Delta RK_7$ to produce 1 active byte at $(2,3)$ of $\Delta Y_8$; and Round~8's $\SR$ moves $(2,3)$ to $(3,3)$, where a single S-box transition $b \to a$ cancels $\Delta RK_8$ into $\Delta C = 0^{128}$.
+However, our Class~C1 search found a clean way to bypass $\RotWord$ at Round~8. Put one active byte in column~3, row~3 of $\Delta RK_6$ ($W_{27}[3] = a$, mask \texttt{8000}), and put one active byte in column~2, row~3 of $\Delta RK_7$ ($W_{30}[3] = b$, mask \texttt{0800}), so that $\Delta RK_7 = \InvSR(\Delta RK_6)$ and $\mathbf{W_{31} = 0}$. Because $W_{31} = 0$, $\RotWord$ at Round~8 \emph{never fires}, giving $\Delta RK_8 = \Delta RK_6$. Entering Round~6 with 4 active bytes on the inverse diagonal of column~3 cancels $\Delta RK_6$ into $\Delta Y_7 = 0$. Round~7 then adds $\Delta RK_7$ to produce 1 active byte at $(2,3)$ of $\Delta Y_8$. Finally, Round~8's $\SR$ moves $(2,3)$ to $(3,3)$, where a single S-box transition $b \to a$ cancels $\Delta RK_8$ into $\Delta C = 0^{128}$.
 
-We verified this mechanism concretely on FIPS-197 (\texttt{expand\_key\_256} and the exact round function) with $a = b = f_6 = \texttt{0x01}$ in \texttt{code/verify\_all.py}: all 9 round-key masks of Trail~\#1A (\texttt{[8400, 8088, 8044, 0888, 8004, 8808, 8000, 0800, 8000]}) and the exact tail collision $Y_6(4\text{B}) \to Y_7=0 \to Y_8(1\text{B}) \to \Delta C=0$ hold exactly.
+We verified this mechanism concretely on FIPS-197 (\texttt{expand\_\allowbreak key\_\allowbreak 256} and the exact round function) with $a = b = f_6 = \texttt{0x01}$ in \texttt{code/\allowbreak verify\_\allowbreak all.py}: all 9 round-key masks of Trail~\#1A (\texttt{[8400, 8088, 8044, 0888, 8004, 8808, 8000, 0800, 8000]}) and the exact tail collision $Y_6(4\text{B}) \to Y_7=0 \to Y_8(1\text{B}) \to \Delta C=0$ hold exactly.
 
-\subsection{Top 5 $\F_{2^8}$-Realizable Trails and the $\ge 2^{64}$ Barrier}
+\subsection{Top 5 \texorpdfstring{$\F_{2^8}$}{F\_2\textasciicircum{}8}-Realizable Trails and the \texorpdfstring{$\ge 2^{64}$}{>= 2\textasciicircum{}64} Barrier}
 
 Table~\ref{tab:8r_top5} lists the five tightest genuinely $\F_{2^8}$-realizable 8-round trails across all three classes (together with fixed-$P$ inbound placements \#1B and \#1C on the same key schedule as \#1A).
 
 \begin{table}[t]
 \centering
-\caption{Exact $\F_{2^8}$-realizable top 8-round AES-256 trails across Classes A, B, and C. Starred rounds ($*$) mark inbound rounds. \texttt{Trunc} counts exact outbound truncated byte conditions; \texttt{6b/SB} is the optimistic $2^{6 \cdot \text{SB}_{\text{out}}}$ lower bound.}
+\caption{Exact $\F_{2^8}$-realizable top 8-round AES-256 trails across Classes A, B, and C. Starred rounds ($*$) mark inbound rounds. \texttt{Trunc} counts exact outbound truncated byte conditions, and \texttt{6b/SB} is the optimistic $2^{6 \cdot \text{SB}_{\text{out}}}$ lower bound.}
 \label{tab:8r_top5}
 \scriptsize
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}llccccc@{}}
 \toprule
 Trail (Class) & Inbound & KS & State Weights $[Y_1,\dots,Y_8]$ & $\text{SB}_{\text{out}}$ & Trunc & Lower Bound \\
@@ -671,7 +711,8 @@ Trail (Class) & Inbound & KS & State Weights $[Y_1,\dots,Y_8]$ & $\text{SB}_{\te
 \#4 (Class~A, $\Delta RK_8=0$) & 2R R6..R7 (oracle) & 2 & $[3, 8, 5, 2, 2, 12^*, 8^*, 0]$ & 20 & 17B & $\ge 2^{120}$--$2^{136}$ \\
 \#5 (Class~B, $\Delta RK_0=0$) & 2R R1..R2 (fixed-$P$) & 8 & $[0^*, 8^*, 12, 16, 16, 16, 16, 8]$ & 84 & 16B & $\ge 2^{112}$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \begin{proposition}[8-Round Fixed-$P$ $\F_{2^8}$ Differential Rebound Barrier]\label{prop:8r}
@@ -683,7 +724,7 @@ Across the audited space of $> 53{,}000$ realizable 8-round AES-256 key schedule
 \end{enumerate}
 \end{proposition}
 
-Four independent barriers hold this bound in place: even-round $\RotWord$ misalignment blocks lifting the 7-round trail; MDS branch number~5 eliminates $100\%$ of low-weight Class~A local-collision candidates over $\F_{2^8}$; equal-column repetition pushes Class~B trails to $\ge 2^{112}$; and locking $P$ removes 128 bits of freedom compared to semi-free-start collisions, keeping invertible inbounds anchored at Rounds 1--4.
+Four independent barriers hold this bound in place. First, even-round $\RotWord$ misalignment blocks lifting the 7-round trail. Second, MDS branch number~5 removes $100\%$ of low-weight Class~A local-collision candidates over $\F_{2^8}$. Third, equal-column repetition pushes Class~B trails to $\ge 2^{112}$. Fourth, locking $P$ removes 128 bits of freedom compared to semi-free-start collisions, keeping invertible inbounds anchored at Rounds 1--4.
 
 %======================================================================
 \section{Conclusion and Open Problems}\label{sec:conclusion}
@@ -705,7 +746,7 @@ AI coding and research assistants were used during this work to help write solve
 \appendix
 \section{Complete Set of 18 Verified 7-Round Colliding Key Pairs}\label{app:vectors}
 
-Table~\ref{tab:all_vectors} lists the remaining 12 verified colliding key pairs for $P = 0^{128}$ (3 from v1 and 9 from v2) that were omitted from Table~\ref{tab:vectors} to save space. Together, Tables~\ref{tab:vectors} and~\ref{tab:all_vectors} contain all 18 distinct FIPS-197-verified 7-round AES-256 collisions checked by \texttt{code/verify\_all.py}. For every entry below, $P = 0^{128}$ and $K_2 = K_1 \oplus (\texttt{01}\,\texttt{00}^7\,\texttt{01}\,\texttt{00}^{23})$.
+Table~\ref{tab:all_vectors} lists the remaining 12 verified colliding key pairs for $P = 0^{128}$ (3 from v1 and 9 from v2) that were omitted from Table~\ref{tab:vectors} to save space. Together, Tables~\ref{tab:vectors} and~\ref{tab:all_vectors} contain all 18 distinct FIPS-197-verified 7-round AES-256 collisions checked by \texttt{code/\allowbreak verify\_\allowbreak all.py}. For every entry below, $P = 0^{128}$ and $K_2 = K_1 \oplus (\texttt{01}\,\texttt{00}^7\,\texttt{01}\,\texttt{00}^{23})$.
 
 \begin{table}[h!]
 \centering
