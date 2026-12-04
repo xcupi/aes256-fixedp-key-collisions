@@ -737,8 +737,12 @@ Two concrete open problems follow from this work. First, since standard differen
 \paragraph{Code Availability.}
 All C/AES-NI solvers, verification scripts, and test vectors are publicly available at \url{https://github.com/xcupi/aes256-fixedp-key-collisions}.
 
-\paragraph{Disclosure of AI Assistance.}
-AI coding and research assistants were used during this work to help write solver prototypes, run automated algebraic verification scripts, and edit parts of the manuscript text. All mathematical derivations, complexity counts, and FIPS-197 test vectors were verified independently by software tests.
+\section*{Usage of Generative AI}
+\noindent\textbf{Predominantly AI-generated work.}
+In accordance with the IACR Generative AI Policy, we disclose that AI coding and research assistants performed the bulk of the technical work in this paper.
+Specifically, AI tools generated the differential trail searches, algebraic eliminations, C/AES-NI and Python solver implementations, automated verification scripts, and the main draft of the manuscript.
+The human author framed the research questions, guided the overall direction of the investigation, reviewed the arguments and outputs, and takes full responsibility for the accuracy and integrity of the paper.
+Every mathematical claim, complexity count, and FIPS-197 test vector reported in this work was checked by independent runnable software tests included in the public repository.
 
 \bibliographystyle{plain}
 \bibliography{refs}
