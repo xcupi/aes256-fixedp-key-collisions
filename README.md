@@ -1,28 +1,24 @@
-# Faster 7-Round Fixed-Plaintext Key Collisions on AES-256 and Exact F_{2^8} Barriers for 8 Rounds
+# aes256-fixedp-key-collisions
 
-**Author:** Wildhani Ihyara Rahman (`wildhanicert@gmail.com`)
+Code and test vectors for *"Faster 7-Round Fixed-Plaintext Key Collisions on AES-256 and Exact F_{2^8} Barriers for 8 Rounds"*.
 
-This repository contains the LaTeX source (`paper1.tex`, `refs.bib`) and the self-contained C/AES-NI and pure-Python verification code (`code/`) for our paper on fixed-plaintext key collisions on reduced-round AES.
-
-## Quick Verification
+## Verify test vectors
 
 ```bash
 cd code
 python3 verify_all.py
 ```
 
-This checks all 18 FIPS-197-verified 7-round AES-256 colliding key pairs (16 for $P = 0^{128}$ and 2 for `P = "AES256-7R-NOVEL!"`), the exact Round-7 truncated DDT probability ($5056/2^{40} = 2^{-27.6962}$), the four DDT-4 2D subspaces, the 6-round AES-192 `0xc5` trail, and the 8-round Class C1 `RotWord`-avoiding 1-byte tail.
+Checks all 18 colliding key pairs (16 for `P = 0^128` and 2 for `P = "AES256-7R-NOVEL!"`), the Round-7 DDT probability, the 6-round AES-192 `0xc5` trail, and the 8-round Class C1 tail against a pure-Python FIPS-197 implementation.
 
-## Building and Running the 7-Round Solver (x86-64 with AES-NI + OpenMP)
+## Build and run the 7-round solver
+
+Requires an x86-64 CPU with AES-NI and OpenMP (`gcc`):
 
 ```bash
 cd code
 make
 OMP_NUM_THREADS=4 ./aes256_7r_fast 2
-# Arbitrary fixed plaintext (e.g. "AES256-7R-NOVEL!"):
+# Custom 16-byte plaintext (hex):
 OMP_NUM_THREADS=4 ./aes256_7r_fast 1 4145533235362d37522d4e4f56454c21
 ```
-
-## Building the Paper
-
-Upload `paper1.tex` and `refs.bib` to Overleaf or compile with standard TeXLive (`pdflatex paper1 && bibtex paper1 && pdflatex paper1 && pdflatex paper1`).
